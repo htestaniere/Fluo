@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const ctx=vm.createContext({console});
-for(const f of ['js/data.js','js/engine.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),ctx,{filename:f});
+for(const f of ['src/data.js','src/engine.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),ctx,{filename:f});
 const get=n=>vm.runInContext(n,ctx);
 const analyse=get('analyse'),docCheck=get('docCheck'),mask=get('mask');
 const J=v=>JSON.parse(JSON.stringify(v)); // tableaux venant du contexte vm

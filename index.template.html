@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluo</title>
+<meta name="claude:search" content="Fluo, outil interactif pour rédiger un article scientifique en anglais. On colle son texte ou sa source LaTeX dans un vérificateur qui surligne faux amis, répétitions, incohérences de termes et d'acronymes, tournures lourdes et phrases trop longues, avec remplacements en un clic et règles personnelles. Il vérifie aussi les renvois aux figures d'un fichier .tex et propose une banque de phrases types, un lexique technique français-anglais, des synonymes et connecteurs, un assistant de résumé, une échelle de nuance, un assistant de réponse aux reviewers et une checklist. Style carnet de notes : papier ligné, surligneurs fluo et intercalaires colorés.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<!--BUILD:CSS style.css-->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fbf4e8">
+</head>
+<body>
+
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#verifier"><svg class="logo" width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ef5b45"/><rect x="16" y="12" width="32" height="40" rx="4" fill="#fff"/><path d="M22 24h20M22 31h20M22 38h12" stroke="#2a2433" stroke-width="3" stroke-linecap="round"/><path d="M21 39.5h15" stroke="#fff176" stroke-width="7" stroke-linecap="round" opacity=".9"/><path d="M22 38h12" stroke="#2a2433" stroke-width="3" stroke-linecap="round"/></svg><span class="bt"><span class="bn">Fluo</span><span class="bs">écrire un article en anglais</span></span></a>
+    <p class="sub">Vérifier son texte, trouver la bonne tournure, varier sans perdre en précision.</p>
+  </div>
+</header>
+
+<div class="wrap shell">
+<nav id="nav" aria-label="Onglets">
+  <div class="ng g1"><span class="nl">Écrire</span>
+    <button data-t="verifier">Vérifier mon texte<span class="n" id="navN"></span></button>
+    <button data-t="article">Article (.tex)<span class="n" id="navA"></span></button>
+  </div>
+  <div class="ng g2"><span class="nl">Trouver les mots</span>
+    <button data-t="phrases">Phrases types</button>
+    <button data-t="lexique">Lexique FR → EN</button>
+    <button data-t="mots">Mots &amp; connecteurs</button>
+    <button data-t="pieges">Faux amis</button>
+  </div>
+  <div class="ng g3"><span class="nl">Outils</span>
+    <button data-t="resume">Résumé</button>
+    <button data-t="nuancer">Nuancer</button>
+    <button data-t="reviewers">Reviewers</button>
+    <button data-t="checklist">Checklist</button>
+  </div>
+</nav>
+<main>
+
+<section id="verifier">
+  <div class="v">
+    <div>
+      <div class="bar">
+        <button class="btn" id="bUndo" title="Ctrl+Z marche aussi">Annuler</button>
+        <label class="btn" for="fileIn" style="display:inline-flex;align-items:center;cursor:pointer">Ouvrir un .tex<input type="file" id="fileIn" accept=".tex,.txt,.md" hidden></label>
+        <button class="btn" id="bCopyTxt">Copier le texte</button>
+        <button class="btn" id="bDl" hidden>Télécharger</button>
+        <button class="btn" id="bLT">Grammaire (LanguageTool)</button>
+        <button class="btn" id="bSample">Exemple</button>
+        <button class="btn" id="bClear">Effacer</button>
+        <span class="sp"></span>
+        <label for="fmtSel">Format
+          <select id="fmtSel"><option value="auto">Auto</option><option value="txt">Texte</option><option value="tex">LaTeX</option></select>
+        </label>
+        <label for="varSel">Orthographe
+          <select id="varSel"><option value="auto">Auto (majorité)</option><option value="uk">UK</option><option value="us">US</option></select>
+        </label>
+      </div>
+      <div class="ed"><div class="hl" id="hl" aria-hidden="true"></div><textarea id="ta" spellcheck="true" lang="en" aria-label="Ton texte en anglais"></textarea></div>
+      <div class="stats" id="stats"></div>
+      <p class="note" id="fmtNote">Le texte reste dans ton navigateur. Exemple chargé au départ : un paragraphe volontairement fautif.</p>
+      <details class="gl"><summary>Glossaire : termes à ne jamais varier</summary>
+        <p class="note">Une ligne par terme : <i>terme choisi: variante, variante</i>. Chaque variante sera signalée dans ton texte.</p>
+        <textarea id="gloss" lang="en" spellcheck="false" aria-label="Glossaire"></textarea>
+      </details>
+      <details class="gl" id="persoBox"><summary>Mes règles : les corrections de mes relecteurs</summary>
+        <p class="note">Une règle par ligne : <i>faute =&gt; correction, correction # explication</i>. Elle sera signalée comme une erreur dans tous tes textes.</p>
+        <textarea id="perso" lang="en" spellcheck="false" aria-label="Mes règles"></textarea>
+      </details>
+      <div class="ltbox" id="ltBox" hidden></div>
+      <p class="note">Raccourcis dans le texte : <kbd>Alt</kbd>+<kbd>↓</kbd> / <kbd>↑</kbd> remarque suivante / précédente, <kbd>Alt</kbd>+<kbd>Entrée</kbd> applique la première suggestion, <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule.</p>
+    </div>
+    <aside class="margin">
+      <h2>Notes du correcteur</h2>
+      <div class="chips" id="fil"></div>
+      <ul class="iss" id="iss"></ul>
+      <div class="hist" id="hist"></div>
+    </aside>
+  </div>
+</section>
+
+<section id="article" hidden>
+  <p class="lead">Les vérifications qu'aucun correcteur d'anglais ne fait : renvois aux figures, tableaux et équations, ordre des citations, longueur du résumé, densité de chaque section. Elles portent sur le fichier .tex chargé dans « Vérifier mon texte ».</p>
+  <div class="bar"><button class="btn" id="bTexEx">Charger un exemple .tex</button><label class="btn" for="fileIn2" style="display:inline-flex;align-items:center;cursor:pointer">Ouvrir un .tex<input type="file" id="fileIn2" accept=".tex" hidden></label><span class="sp"></span><label for="absLim">Limite du résumé <input type="number" id="absLim" class="num" min="0" max="1000" value="200"> mots</label></div>
+  <div id="artOut"></div>
+</section>
+
+<section id="lexique" hidden>
+  <p class="lead">Le vocabulaire technique qui bloque le plus souvent : automatique, modélisation, véhicule, hydraulique, essais. Cherche en français ou en anglais ; un clic sur le terme anglais le copie.</p>
+  <div class="pf"><input class="search" id="lq" type="search" placeholder="Chercher (ex. : consigne, vérin, roulis, overshoot)" aria-label="Chercher dans le lexique"></div>
+  <div class="chips" id="lcat"></div>
+  <div class="scroll"><table class="lx"><thead><tr><th>Français</th><th>Anglais</th><th>Usage</th></tr></thead><tbody id="lbody"></tbody></table></div>
+  <p class="note">Ajoute tes propres termes dans <code>js/data.js</code> (tableau <code>LEX</code>) sur ta version GitHub.</p>
+</section>
+
+<section id="reviewers" hidden>
+  <p class="lead">Colle le rapport d'un reviewer : il est découpé commentaire par commentaire. Choisis le type de réponse pour chacun, complète, puis copie la lettre de réponse assemblée.</p>
+  <div class="rv">
+    <div>
+      <label for="rvIn" class="lbl">Rapport du reviewer</label>
+      <textarea id="rvIn" class="fld big2" lang="en" spellcheck="false"></textarea>
+      <div class="bar" style="margin-top:8px"><button class="btn pri" id="bRvSplit">Découper en commentaires</button><button class="btn" id="bRvEx">Exemple</button></div>
+      <p class="note">Le découpage se fait sur les numéros (1., 2), Comment 3…) ou, à défaut, sur les lignes vides. Exemple fictif chargé au départ.</p>
+    </div>
+    <div>
+      <div id="rvList"></div>
+    </div>
+  </div>
+  <div class="paper" style="position:static;margin-top:24px"><div class="k">Response to the reviewer</div><pre id="rvOut" class="rvout"></pre>
+    <div class="bar" style="margin-top:12px"><button class="btn pri" id="bRvCopy">Copier la réponse</button><button class="btn" id="bRvTex">Copier en LaTeX</button></div></div>
+</section>
+
+<section id="phrases" hidden>
+  <p class="lead">Plus de 170 tournures classées par partie de l'article. <b>Copier</b> les met dans le presse-papiers, <b>→ texte</b> les insère dans le vérificateur à l'endroit du curseur, ★ les garde en favoris.</p>
+  <div class="pf"><input class="search" id="pq" type="search" placeholder="Chercher une tournure (ex. : limitation, consistent, Fig.)" aria-label="Chercher une tournure"></div>
+  <div class="chips" id="pcat"></div>
+  <div id="plist"></div>
+</section>
+
+<section id="mots" hidden>
+  <p class="lead">Choisis le mot que tu répètes : les alternatives s'affichent avec leur nuance. Clique sur une alternative pour la copier.</p>
+  <div class="mg">
+    <div>
+      <div class="pf"><input class="search" id="wq" type="search" placeholder="Un mot que tu répètes (show, use, important…)" aria-label="Chercher un mot"></div>
+      <div id="wgroups"></div>
+      <div class="card" id="wcard"></div>
+      <div class="warnbox"><b>Ne varie pas tes termes techniques.</b> Si tu écris <i>damper</i>, garde <i>damper</i> partout : <i>actuator</i> ou <i>device</i> feraient croire à un autre objet. La variété sert pour les verbes, adjectifs et liaisons.</div>
+    </div>
+    <div>
+      <h3 class="sec">Connecteurs logiques</h3>
+      <table class="ct" id="ctab"></table>
+      <p class="note"><i>hence</i> et <i>thus</i> peuvent précéder un groupe nominal (<i>hence a lower bandwidth</i>) ; <i>therefore</i> introduit une proposition. <i>e.g.</i> = par exemple, <i>i.e.</i> = c'est-à-dire. Pas un connecteur à chaque phrase.</p>
+    </div>
+  </div>
+</section>
+
+<section id="pieges" hidden>
+  <p class="lead">Les erreurs typiques d'un francophone. Le vérificateur les repère automatiquement dans ton texte.</p>
+  <div class="pf"><input class="search" id="fq" type="search" placeholder="Filtrer (ex. : actually, allow, data)" aria-label="Filtrer les faux amis"></div>
+  <div class="scroll"><table class="ft"><thead><tr><th>Piège</th><th>Sens réel en anglais</th><th>Dire plutôt</th></tr></thead><tbody id="fbody"></tbody></table></div>
+  <h3 class="sec" style="margin-top:32px">Rappels de style</h3>
+  <ul class="rules">
+    <li>Choisir UK (<i>modelling, optimise, behaviour</i>) ou US (<i>modeling, optimize, behavior</i>) selon la revue, et s'y tenir.</li>
+    <li><i>we</i> est accepté en automatique ; éviter d'enchaîner les passifs longs.</li>
+    <li>Pas de contractions (<i>don't, it's</i>).</li>
+    <li><i>respectively</i> en fin de phrase : <i>The gains are 2 and 5, respectively.</i></li>
+    <li>Présent pour les faits et ce que montre l'article (<i>Fig. 3 shows</i>) ; passé pour ce qui a été fait (<i>Tests were conducted</i>).</li>
+    <li>Une idée par phrase, 20 à 25 mots en général, 30 au plus.</li>
+    <li>Un vrai sujet plutôt que <i>There is… that</i> : <i>A delay affects…</i></li>
+    <li>Verbe plutôt que nom : <i>perform an analysis of</i> → <i>analyse</i>.</li>
+    <li>Pas d'espace avant <i>: ; ? !</i></li>
+    <li>Majuscule devant un numéro : <i>Fig. 2, Table 1, Section 3, Eq. (4)</i>.</li>
+    <li>Une légende commence par un groupe nominal, pas par <i>This figure shows</i>.</li>
+    <li><i>a number of</i> + pluriel ; <i>the number of</i> + singulier.</li>
+  </ul>
+</section>
+
+<section id="resume" hidden>
+  <p class="lead">Un résumé en cinq phrases : contexte, problème, méthode, résultat chiffré, portée. Choisis une amorce, complète, et le résumé se compose à droite. Le « … » de l'amorce est remplacé par ton texte.</p>
+  <div class="ab">
+    <div id="steps"></div>
+    <div class="paper">
+      <div class="k">Abstract</div>
+      <p id="abs"></p>
+      <div class="meter"><span class="rg" id="rg"></span><b id="mb"></b></div>
+      <div class="mrow"><span id="wc"></span><label>Cible <input type="number" id="tmin" value="120" min="50" max="400" aria-label="Minimum de mots"> – <input type="number" id="tmax" value="250" min="50" max="500" aria-label="Maximum de mots"> mots</label></div>
+      <div class="bar" style="margin-top:14px"><button class="btn pri" id="bAbsCopy">Copier le résumé</button><button class="btn" id="bAbsChk">Vérifier ce résumé</button><button class="btn" id="bAbsReset">Revenir à l'exemple</button></div>
+      <p class="note">Exemple pré-rempli, fictif : remplace le texte par le tien.</p>
+    </div>
+  </div>
+</section>
+
+<section id="nuancer" hidden>
+  <p class="lead">Écris ce que tu affirmes, puis règle la force de l'affirmation. Une preuve mathématique autorise <i>prove</i> ; un essai unique appelle plutôt <i>suggest</i>.</p>
+  <div class="nz">
+    <div>
+      <label for="claim" style="font-weight:600;font-size:14px">Ce que tu affirmes (après « that »)</label>
+      <input class="fld" id="claim" style="min-height:44px;margin-top:6px" value="the proposed controller reduces the roll angle at high speed">
+      <div class="big" id="bigS"></div>
+      <input type="range" class="range" id="lv" min="1" max="6" value="3" aria-label="Force de l'affirmation">
+      <div class="lvl"><span>Prudent</span><span>Affirmatif</span></div>
+      <p style="font-weight:600;font-size:14px;margin:18px 0 0">Limiter la portée</p>
+      <div class="lims chips" id="lims"></div>
+      <div class="bar" style="margin-top:14px"><button class="btn pri" id="bNzCopy">Copier la phrase</button><button class="btn" id="bNzIns">→ texte</button></div>
+    </div>
+    <ul class="lad" id="lad"></ul>
+  </div>
+</section>
+
+<section id="checklist" hidden>
+  <div class="prog"><span class="pc" id="pc">0 %</span><div class="tr"><b id="pb"></b></div><button class="btn" id="bCkReset">Tout décocher</button></div>
+  <div class="ck" id="ck"></div>
+</section>
+
+</main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<footer><div class="wrap">Pour aller plus loin : l'<a href="https://www.phrasebank.manchester.ac.uk/" style="color:var(--blue)">Academic Phrasebank</a> (Université de Manchester), Writefull dans Overleaf, et 3 à 5 articles récents de la revue visée.</div></footer>
+
+<!--BUILD:JS data.js-->
+<!--BUILD:JS engine.js-->
+<!--BUILD:JS app.js-->
+</body>
+</html>

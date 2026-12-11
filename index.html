@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<!-- Fichier généré par build.js à partir de src/ : modifie src/ puis lance npm run build. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fluo</title>
@@ -8,7 +9,364 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<style>
+/* VOICE everyday study tool, warm and encouraging
+   IDEA a highlighter pen on a student's notebook: ruled paper, highlighter pens, coloured tab dividers
+   PICTURE the manuscript on ruled paper with fluo highlighter marks, notes in the margin
+   COLOUR warm paper, ink, three tab colours (coral, sage, blue), fluo pink/yellow/green/lilac marks
+   TYPE Fredoka (rounded display) + Nunito (text and editor)
+   LAYOUT laptop: tab-divider sidebar + work area; phone: sticky scrolling colour pills */
+:root{color-scheme:light dark;--bg:light-dark(#fbf4e8,#1c1a20);--paper:light-dark(#ffffff,#26232c);--ink:light-dark(#2a2433,#efe9f5);--mute:light-dark(#6f6678,#a9a0b3);--line:light-dark(#eadfcd,#3a3541);--panel:light-dark(#fff6e3,#2c2833);--red:light-dark(#e2405a,#ff7a8e);--blue:light-dark(#2f6fd0,#7fb0ff);--amber:light-dark(#c98a00,#ffcf4d);--ok:light-dark(#3f9a5b,#74d394);--vio:light-dark(#7d4fc4,#c3a4ff);
+--g1:light-dark(#ef5b45,#ff8a76);--g2:light-dark(#4f9a63,#7fd497);--g3:light-dark(#3474d4,#86b4ff);--acc:var(--g1);
+--hpink:light-dark(#ffb3d1,#a8336a);--hyel:light-dark(#fff176,#8a7a00);--hgreen:light-dark(#b9f6ca,#2d7a49);--hlil:light-dark(#e1d0ff,#5b3fa0);--horange:light-dark(#ffd0a8,#9a4d12);--rule:light-dark(#dde8f3,#34303c);
+--on:light-dark(#ffffff,#1c1a20);--fd:"Fredoka","Nunito",system-ui,sans-serif;--fb:"Nunito",system-ui,sans-serif;--fe:"Nunito",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+.scroll{overflow-x:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+.serif{font-family:var(--fe)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn{min-height:40px;padding:6px 14px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-top:28px;padding-bottom:14px}
+h1{font:600 clamp(30px,4vw,44px)/1.05 var(--fe);letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1 em{font-style:italic;font-weight:400}
+.sub{margin:6px 0 0;color:var(--mute);max-width:62ch}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-top:6px}
+nav button{flex:none;border:0;background:none;padding:12px 14px 10px;font-size:15px;font-weight:500;color:var(--mute);border-bottom:3px solid transparent;min-height:44px}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav .n{font-size:12px;color:var(--red);margin-left:4px;font-variant-numeric:tabular-nums}
+main{padding-top:24px;padding-bottom:64px}
+section[hidden]{display:none}
+.lead{color:var(--mute);margin:0 0 16px;max-width:75ch}
+.v{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.v{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar .sp{flex:1}
+.bar label{font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.bar select{min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:4px 8px}
+.ed{position:relative;border:1px solid var(--line);border-radius:4px;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.ed .hl,.ed textarea{font:17px/1.7 var(--fe);padding:22px 26px;margin:0;border:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;overflow-y:scroll;scrollbar-width:thin;letter-spacing:0}
+.ed .hl{position:absolute;inset:0;color:transparent;pointer-events:none;scrollbar-color:transparent transparent}
+.ed textarea{position:relative;display:block;width:100%;height:440px;min-height:220px;resize:vertical;background:transparent;caret-color:var(--ink)}
+.ed textarea:focus{outline:none}
+.ed:focus-within{border-color:var(--blue)}
+mark{color:transparent;background:none;border-radius:2px;padding:0}
+mark.e{background:color-mix(in srgb,var(--red) 15%,transparent);box-shadow:inset 0 -2px var(--red)}
+mark.r{background:color-mix(in srgb,var(--amber) 18%,transparent);box-shadow:inset 0 -2px var(--amber)}
+mark.s{box-shadow:inset 0 -2px color-mix(in srgb,var(--blue) 70%,transparent)}
+mark.c{background:color-mix(in srgb,var(--vio) 14%,transparent);box-shadow:inset 0 -2px var(--vio)}
+.ls{background:color-mix(in srgb,var(--mute) 13%,transparent)}
+mark.on{background:color-mix(in srgb,var(--blue) 25%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(5em,1fr));border-top:1px solid var(--ink);margin-top:14px}
+.stats div{padding:8px 10px 4px 0}
+.stats b{display:block;font:600 24px/1.1 var(--fe);font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.margin{border-left:2px solid var(--red);padding-left:18px}
+.margin h2{font:600 22px/1.2 var(--fe);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 12px;font-size:14px;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{font-style:normal;opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
+.iss{list-style:none;margin:0;padding:0;max-height:560px;overflow-y:auto}
+.iss li{border-bottom:1px solid var(--line);padding:10px 4px 10px 0;cursor:pointer}
+.iss li.on{background:color-mix(in srgb,var(--blue) 9%,transparent)}
+.iss .h{display:flex;gap:8px;align-items:baseline}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--blue);transform:translateY(-1px)}
+.dot.e{background:var(--red)}.dot.c{background:var(--vio)}.dot.r{background:var(--amber)}.dot.l{background:var(--mute)}
+.iss q{font:italic 17px var(--fe);quotes:"«\00a0" "\00a0»"}
+.iss p{margin:2px 0 0 17px;font-size:14px;color:var(--mute)}
+.alts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 17px}
+.alt{border:1px solid var(--blue);color:var(--blue);background:none;border-radius:4px;padding:3px 10px;font:15px var(--fe);min-height:34px}
+.alt:hover{background:var(--blue);color:var(--bg)}
+.ign{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;min-height:34px}
+.empty{padding:24px 0;color:var(--mute)}
+.empty b{color:var(--ok)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.gl{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.gl summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
+.gl textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 10px;font:15px/1.5 ui-monospace,Menlo,monospace}
+.pf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.search{flex:1 1 260px;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:16px;background:var(--bg)}
+.grp{margin-top:26px}
+.grp h3{font:600 20px/1.2 var(--fe);margin:0 0 2px;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.grp h4{font-size:14px;font-weight:600;color:var(--mute);margin:14px 0 4px}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.ph .t{font:17px/1.45 var(--fe)}
+.ph .t u{text-decoration:none;color:var(--red);font-style:italic}
+.ph .a{display:flex;gap:4px}
+.ib{border:1px solid transparent;background:none;border-radius:6px;min-width:40px;min-height:40px;font-size:13px;color:var(--mute);padding:0 8px}
+.ib:hover{border-color:var(--line);color:var(--ink)}
+.ib.star[aria-pressed=true]{color:var(--amber)}
+@media(max-width:600px){.ph{grid-template-columns:minmax(0,1fr)}.ph .a{justify-content:flex-end}}
+.mg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:900px){.mg{grid-template-columns:minmax(0,1fr)}}
+.wl{display:flex;flex-wrap:wrap;gap:6px}
+.wl button{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:4px 10px;font:16px var(--fe);min-height:38px}
+.wl button[aria-pressed=true]{border-color:var(--red);color:var(--red);box-shadow:inset 0 -2px var(--red)}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:18px 20px;margin-top:14px}
+.card .w{font:600 30px/1.1 var(--fe)}
+.card .w s{color:var(--red);text-decoration-thickness:2px}
+.card .nu{margin:10px 0 0;font-size:15px}
+.syn{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.syn button{border:1px solid var(--blue);color:var(--blue);background:var(--bg);border-radius:4px;padding:4px 12px;font:17px var(--fe);min-height:40px}
+.syn button:hover{background:var(--blue);color:var(--bg)}
+.warnbox{border-left:3px solid var(--amber);padding:6px 12px;margin-top:16px;font-size:14px}
+.ct{width:100%;border-collapse:collapse}
+.ct td{border-bottom:1px solid var(--line);padding:8px 6px 8px 0;vertical-align:top}
+.ct td:first-child{font-weight:600;font-size:14px;width:7.5em;white-space:nowrap}
+.ct button{border:0;background:none;padding:2px 3px;font:italic 16px var(--fe);color:var(--ink);min-height:30px;border-bottom:1px dotted var(--mute)}
+.ct button:hover{color:var(--blue)}
+.sec{font:600 20px/1.2 var(--fe);margin:0 0 10px;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.ft{width:100%;border-collapse:collapse;margin-top:8px}
+.ft th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--ink);padding:6px 8px 6px 0}
+.ft td{border-bottom:1px solid var(--line);padding:9px 8px 9px 0;vertical-align:top}
+.ft td:first-child{font:italic 17px var(--fe);color:var(--red);text-decoration:line-through;text-decoration-thickness:1px}
+.ft td:last-child{font:17px var(--fe)}
+@media(max-width:600px){.ft thead{display:none}.ft tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.ft td{border:0;padding:2px 0}.ft td::before{content:attr(data-l);display:block;font:600 12px var(--fb);color:var(--mute);text-decoration:none}}
+.rules{columns:2 300px;column-gap:32px;margin-top:28px;padding-left:18px}
+.rules li{break-inside:avoid;margin-bottom:8px}
+.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:900px){.ab{grid-template-columns:minmax(0,1fr)}}
+.step{border-bottom:1px solid var(--line);padding:12px 0}
+.step label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.step label span{color:var(--red);font-variant-numeric:tabular-nums;margin-right:6px}
+.step select,.step textarea,.fld{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 10px;font-size:16px}
+.step select{min-height:44px;margin-bottom:6px}
+.step textarea{min-height:64px;resize:vertical;font-family:var(--fe);font-size:17px}
+.paper{border:1px solid var(--line);border-radius:4px;padding:28px 30px;box-shadow:0 1px 0 var(--line);position:sticky;top:16px}
+.paper .k{font:600 13px var(--fb);text-align:center;letter-spacing:.02em;margin-bottom:10px}
+.paper p{font:17px/1.65 var(--fe);text-align:justify;hyphens:auto;margin:0}
+.paper p i{color:var(--mute)}
+.meter{height:8px;background:var(--panel);border-radius:4px;position:relative;margin:18px 0 6px;border:1px solid var(--line)}
+.meter b{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:4px}
+.meter .rg{position:absolute;top:-4px;bottom:-4px;border-left:2px solid var(--ink);border-right:2px solid var(--ink)}
+.mrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);align-items:center}
+.mrow input{width:5.5em;min-height:36px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--bg);font-size:16px}
+.nz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:900px){.nz{grid-template-columns:minmax(0,1fr)}}
+.big{font:400 clamp(22px,2.6vw,30px)/1.35 var(--fe);border-left:3px solid var(--red);padding:6px 0 6px 18px;margin:18px 0;min-height:3em}
+.big b{color:var(--red);font-weight:600}
+.range{width:100%;accent-color:var(--red);height:44px}
+.lvl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.lad{list-style:none;margin:0;padding:0}
+.lad li{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;cursor:pointer}
+.lad li.on{background:color-mix(in srgb,var(--red) 8%,transparent)}
+.lad .f{font-size:13px;color:var(--mute)}
+.lad .s{font:16px/1.4 var(--fe)}
+.bars{display:flex;gap:2px}.bars i{width:6px;height:16px;background:var(--line);border-radius:1px}.bars i.y{background:var(--red)}
+.lims{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+@media(max-width:600px){.lad li{grid-template-columns:minmax(0,1fr) auto}.lad .bars{display:none}}
+.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 32px}
+.ck h3{font:600 19px/1.2 var(--fe);margin:18px 0 4px;border-bottom:1px solid var(--ink);padding-bottom:5px}
+.ck label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}
+.ck input{width:20px;height:20px;accent-color:var(--red);flex:none;margin-top:1px}
+.ck label:has(input:checked) span{color:var(--mute);text-decoration:line-through}
+.prog{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.prog .tr{flex:1 1 220px;height:10px;background:var(--panel);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.prog .tr b{display:block;height:100%;background:var(--red);transition:width .3s}
+.prog .pc{font:600 28px var(--fe);font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:.2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color:var(--mute)}
+/* ---------- ajouts v3 ---------- */
+kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--panel)}
+.num{width:5.5em;min-height:40px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--bg);font-size:16px}
+.ltbox{border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:4px;padding:12px 14px;margin-top:14px;font-size:14px;background:var(--panel)}
+.ltbox p{margin:0 0 8px}
+.hist{margin-top:22px}
+.hist h3{font:600 18px/1.2 var(--fe);margin:0 0 6px;border-bottom:1px solid var(--ink);padding-bottom:5px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hist h3 button{font:13px var(--fb);border:0;background:none;color:var(--mute);text-decoration:underline;min-height:32px}
+.hist ol{margin:0;padding:0;list-style:none}
+.hist li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist li b{font:600 18px var(--fe);color:var(--red);font-variant-numeric:tabular-nums}
+.hist li q{font:italic 16px var(--fe)}
+.dot.g{background:var(--red)}
+mark.g{background:color-mix(in srgb,var(--red) 10%,transparent);box-shadow:inset 0 -2px var(--red);border-bottom:1px dashed var(--red)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));border-top:1px solid var(--ink);margin:6px 0 20px}
+.figs div{padding:10px 12px 6px 0}
+.figs b{display:block;font:600 30px/1.1 var(--fe);font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--mute)}
+.at{width:100%;border-collapse:collapse;font-size:15px}
+.at th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--ink);padding:6px 10px 6px 0}
+.at td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:middle}
+.at td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.at td.nm{font:16px var(--fe);white-space:pre}
+.at .bw{display:block;height:8px;background:var(--blue);border-radius:2px;min-width:2px}
+.at .warn{color:var(--red);font-weight:600}
+.ag{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:900px){.ag{grid-template-columns:minmax(0,1fr)}}
+.plist{list-style:none;margin:0;padding:0}
+.plist li{display:flex;gap:8px;align-items:baseline;border-bottom:1px solid var(--line);padding:9px 0;cursor:pointer;font-size:15px}
+.plist li:hover{background:var(--panel)}
+.plist code,.lbls code{font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.lbls{columns:2 220px;font-size:14px;margin:6px 0 0;padding-left:18px}
+.lx{width:100%;border-collapse:collapse;margin-top:6px}
+.lx th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--ink);padding:6px 10px 6px 0}
+.lx td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+.lx td:first-child{font-size:15px}
+.lx td:nth-child(2) button{border:0;background:none;padding:0;font:600 17px var(--fe);color:var(--blue);text-align:left;cursor:pointer;min-height:28px}
+.lx td:nth-child(2) button:hover{text-decoration:underline}
+.lx td:last-child{font:italic 15px var(--fe);color:var(--mute)}
+.lx tr.dom td{font:600 13px var(--fb);color:var(--red);border-bottom:1px solid var(--ink);padding-top:18px}
+@media(max-width:600px){.lx thead{display:none}.lx tr{display:grid;padding-block:6px;border-bottom:1px solid var(--line)}.lx td{border:0;padding:2px 0}.lx tr.dom{border-bottom:1px solid var(--ink)}}
+.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:start}
+@media(max-width:900px){.rv{grid-template-columns:minmax(0,1fr)}}
+.lbl{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.big2{min-height:300px;resize:vertical;font:15px/1.5 var(--fe)}
+.rc{border-bottom:1px solid var(--line);padding:12px 0}
+.rc .q{font:italic 16px/1.45 var(--fe);border-left:3px solid var(--line);padding-left:12px;margin:0 0 8px;white-space:pre-wrap}
+.rc .hd{font-weight:600;font-size:14px;margin-bottom:6px}
+.rc select{min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:4px 8px;margin-bottom:6px;max-width:100%}
+.rc textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 10px;font:16px/1.5 var(--fe);resize:vertical}
+.rvout{white-space:pre-wrap;font:15px/1.6 var(--fe);margin:0;max-height:420px;overflow:auto}
+
+/* ================= DA carnet de notes ================= */
+body{font-family:var(--fb);font-size:16px}
+.serif{font-family:var(--fe)}
+header{border:0;background:var(--g1);color:var(--on)}
+header .top{padding-top:22px;padding-bottom:20px}
+h1{font:600 clamp(28px,3.6vw,40px)/1.05 var(--fd);letter-spacing:-.01em;color:#fff}
+h1 em{font-style:normal;font-weight:500;background:#fff;color:light-dark(#ef5b45,#a83a2b);padding:0 .25em;border-radius:8px;display:inline-block;transform:rotate(-1.5deg)}
+.sub{color:color-mix(in srgb,#fff 88%,transparent)}
+.btn{border-radius:999px;border:2px solid var(--line);background:var(--paper);font-weight:600;font-family:var(--fb)}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+/* coque : intercalaires à gauche */
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start;padding-top:24px}
+main{padding-top:0!important;min-width:0}
+#nav{position:sticky;top:16px;display:flex;flex-direction:column;gap:18px;margin:0;overflow:visible}
+.ng{display:flex;flex-direction:column;gap:4px}
+.nl{font:600 13px var(--fd);color:var(--mute);padding:0 12px 2px;letter-spacing:.01em}
+#nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:12px;padding:9px 12px;min-height:42px;font:600 15px var(--fb);color:var(--ink);background:none;border-bottom:0}
+#nav button::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--gc)}
+#nav button:hover{background:color-mix(in srgb,var(--gc) 12%,transparent)}
+#nav button[aria-selected=true]{background:var(--gc);color:var(--on);box-shadow:0 3px 0 color-mix(in srgb,var(--gc) 55%,#000 20%)}
+#nav button[aria-selected=true]::before{background:var(--on)}
+#nav .n{margin-left:auto;font:700 12px var(--fb);color:var(--on);background:var(--red);border-radius:999px;padding:1px 8px;min-width:22px;text-align:center}
+#nav .n:empty{display:none}
+#nav button[aria-selected=true] .n{background:var(--on);color:var(--gc)}
+.g1{--gc:var(--g1)}.g2{--gc:var(--g2)}.g3{--gc:var(--g3)}
+#verifier,#article{--acc:var(--g1)}#phrases,#lexique,#mots,#pieges{--acc:var(--g2)}#resume,#nuancer,#reviewers,#checklist{--acc:var(--g3)}
+@media(max-width:1000px){
+ .shell{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:0}
+ #nav{position:sticky;top:0;z-index:5;flex-direction:row;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--bg);padding:10px 0;margin:0 calc(-1*max(4vw,16px));padding-inline:max(4vw,16px);border-bottom:2px solid var(--line)}
+ .ng{flex:none;flex-direction:row;gap:6px}.nl{display:none}
+ #nav button{width:auto;flex:none;white-space:nowrap;min-height:40px;padding:7px 14px}
+}
+/* titres */
+.margin h2,.grp h3,.sec,.hist h3,.ck h3{font-family:var(--fd);font-weight:600;border-bottom:0;padding-bottom:0}
+.grp h3,.sec,.ck h3,.hist h3{display:inline-block;background:linear-gradient(transparent 58%,color-mix(in srgb,var(--acc) 30%,transparent) 58%);padding:0 4px;margin-left:-4px}
+.lead{font-size:16px}
+/* carnet ligné */
+.ed{background:var(--paper);border:2px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--line);overflow:hidden}
+.ed:focus-within{border-color:var(--acc)}
+.ed .hl,.ed textarea{font:17px/32px var(--fe);padding:16px 22px 16px 64px}
+.ed .hl{background:linear-gradient(90deg,transparent 46px,color-mix(in srgb,var(--g1) 55%,transparent) 46px,color-mix(in srgb,var(--g1) 55%,transparent) 48px,transparent 48px),repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-position:0 0,0 16px;background-attachment:local;scrollbar-color:transparent transparent}
+mark{border-radius:5px;padding:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.e{background:var(--hpink);box-shadow:none}
+mark.g{background:var(--horange);box-shadow:none;border:0}
+mark.r{background:var(--hyel);box-shadow:none}
+mark.s{background:var(--hgreen);box-shadow:none}
+mark.c{background:var(--hlil);box-shadow:none}
+mark.on{outline:2px solid var(--ink);outline-offset:1px}
+.ls{background:none;text-decoration:underline wavy color-mix(in srgb,var(--mute) 70%,transparent);text-decoration-thickness:1.5px;text-underline-offset:7px;text-decoration-skip-ink:none}
+.dot{width:12px;height:12px;border-radius:4px;background:var(--hgreen);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 15%,transparent)}
+.dot.e{background:var(--hpink)}.dot.r{background:var(--hyel)}.dot.c{background:var(--hlil)}.dot.g{background:var(--horange)}.dot.l{background:var(--line)}
+.stats{display:flex;flex-wrap:wrap;border-top:0;gap:6px;margin-top:12px}
+.stats div{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:4px 12px}
+.stats b{display:inline;font:600 17px var(--fd);margin-right:5px}
+.stats span{font-size:13px}
+/* marge du correcteur = post-it */
+.margin{border:0;background:var(--panel);border-radius:16px;padding:18px 18px 14px;box-shadow:0 4px 0 var(--line);transform:rotate(.3deg)}
+.chip{border:2px solid var(--line);background:var(--paper);font-weight:600}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.iss li{border-bottom:1px dashed var(--line);border-radius:8px;padding-left:6px}
+.iss li.on{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.iss q{font:700 16px var(--fe);font-style:normal}
+.alt{border:2px solid var(--acc);color:var(--ink);border-radius:999px;font:600 15px var(--fb)}
+.alt:hover{background:var(--acc);color:var(--on)}
+.gl textarea,.step textarea,.step select,.fld,.search,.num,.rc textarea,.rc select,.bar select{border:2px solid var(--line);border-radius:12px;background:var(--paper)}
+.search:focus,.fld:focus{border-color:var(--acc);outline:none}
+.ltbox{border:2px solid var(--line);border-left:6px solid var(--g3);border-radius:12px}
+/* cartes et listes */
+.ph{border-bottom:1px dashed var(--line);padding:9px 6px;border-radius:8px}
+.ph:hover{background:var(--panel)}
+.ph .t{font:17px/1.45 var(--fe)}
+.ph .t u{color:var(--acc);font-style:normal;font-weight:700;background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:4px;padding:0 2px}
+.ib{border-radius:999px;font-weight:600}
+.ib.star[aria-pressed=true]{color:var(--amber)}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--line)}
+.card .w{font:600 28px/1.1 var(--fd)}
+.card .w s{color:var(--g1)}
+.syn button{border:2px solid var(--acc);color:var(--ink);border-radius:999px;font:600 16px var(--fb)}
+.syn button:hover{background:var(--acc);color:var(--on)}
+.wl button{border:2px solid var(--line);border-radius:999px;font:600 15px var(--fb);background:var(--paper)}
+.wl button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:var(--on);box-shadow:none}
+.warnbox{border:0;background:var(--hyel);color:#2a2433;border-radius:12px;padding:12px 14px;transform:rotate(-.4deg)}
+.ct button{font:600 15px var(--fb);font-style:normal;border-bottom:2px solid var(--hgreen)}
+.ct button:hover{color:var(--acc);border-bottom-color:var(--acc)}
+.ft td:first-child{font:700 16px var(--fe);font-style:normal;color:var(--g1)}
+.ft td:last-child{font:600 16px var(--fe)}
+.ft th,.lx th,.at th{border-bottom:2px solid var(--ink)}
+.paper{background:var(--paper);border:2px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--line)}
+.paper .k{font:600 15px var(--fd);color:var(--acc)}
+.paper p{font:17px/1.65 var(--fe);text-align:left;hyphens:manual}
+.big{font:600 clamp(22px,2.6vw,28px)/1.35 var(--fd);border-left:6px solid var(--acc);border-radius:4px}
+.big b{color:var(--acc)}
+.range{accent-color:var(--acc)}
+.lad li{border-bottom:1px dashed var(--line);border-radius:8px;padding-inline:6px}
+.lad li.on{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.lad .s{font:16px/1.4 var(--fe)}
+.bars i.y{background:var(--acc)}
+.ck label{border-bottom:1px dashed var(--line)}
+.ck input{accent-color:var(--acc)}
+.prog .tr{border:2px solid var(--line);height:14px;border-radius:999px}
+.prog .tr b{background:var(--acc)}
+.prog .pc{font:600 30px var(--fd);color:var(--acc)}
+.figs{border-top:0;gap:8px}
+.figs div{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.figs b{font:600 28px/1.1 var(--fd)}
+.at td.nm{font:600 15px var(--fe)}
+.at .bw{background:var(--acc);height:10px;border-radius:999px}
+.plist li{border-bottom:1px dashed var(--line);border-radius:8px;padding-inline:6px}
+.lx td:nth-child(2) button{font:700 16px var(--fe);color:var(--acc)}
+.lx td:last-child{font:15px var(--fe);font-style:italic}
+.lx tr.dom td{font:600 14px var(--fd);color:var(--acc);border-bottom:2px solid var(--acc)}
+.rc .q{font:16px/1.45 var(--fe);font-style:italic;border-left:4px solid var(--hyel);background:var(--panel);border-radius:0 10px 10px 0;padding:8px 12px}
+.rvout{font:15px/1.6 var(--fe)}
+.hist li b{font:600 18px var(--fd);color:var(--g1)}
+.hist li q{font:700 15px var(--fe);font-style:normal}
+.toast{border-radius:999px;background:var(--ink);font-weight:600}
+footer{border-top:2px dashed var(--line)}
+@media(max-width:600px){.margin{transform:none}.ed .hl,.ed textarea{padding-left:46px}.ed .hl{background:linear-gradient(90deg,transparent 30px,color-mix(in srgb,var(--g1) 55%,transparent) 30px,color-mix(in srgb,var(--g1) 55%,transparent) 32px,transparent 32px),repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-position:0 0,0 16px;background-attachment:local}}
+/* ================= en-tête Fluo ================= */
+header{background:none;color:var(--ink)}
+header .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 24px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.logo{width:44px;height:44px;flex:none}
+.bt{display:flex;flex-direction:column;line-height:1}
+.bn{font:600 26px/1 var(--fd);letter-spacing:-.01em}
+.bs{font:600 14px/1.2 var(--fb);color:var(--mute);margin-top:3px}
+header .sub{margin:0;font-size:14px;color:var(--mute);max-width:46ch}
+/* D : grand nom au surligneur tricolore, sans logo */
+header .top{padding-top:26px;padding-bottom:4px;align-items:flex-end}
+.logo{display:none}
+.bt{flex-direction:row;align-items:baseline;gap:12px}
+.bn{font-size:clamp(34px,4vw,46px);font-weight:600;padding:0 6px;background:linear-gradient(100deg,var(--hpink) 0 33%,var(--hyel) 33% 66%,var(--hgreen) 66%) 0 78%/100% 42% no-repeat}
+.bs{font-size:16px;margin:0}
+.shell{padding-top:22px}
+@media(max-width:600px){header .sub{display:none}.bt{flex-direction:column;gap:2px}}
+
+</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#fbf4e8">
@@ -17,7 +375,7 @@
 
 <header>
   <div class="wrap top">
-    <a class="brand" href="#verifier"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ef5b45"/><rect x="16" y="12" width="32" height="40" rx="4" fill="#fff"/><path d="M22 24h20M22 31h20M22 38h12" stroke="#2a2433" stroke-width="3" stroke-linecap="round"/><path d="M21 39.5h15" stroke="#fff176" stroke-width="7" stroke-linecap="round" opacity=".9"/><path d="M22 38h12" stroke="#2a2433" stroke-width="3" stroke-linecap="round"/></svg><span class="bt"><span class="bn">Fluo</span><span class="bs">écrire un article en anglais</span></span></a>
+    <a class="brand" href="#verifier"><svg class="logo" width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ef5b45"/><rect x="16" y="12" width="32" height="40" rx="4" fill="#fff"/><path d="M22 24h20M22 31h20M22 38h12" stroke="#2a2433" stroke-width="3" stroke-linecap="round"/><path d="M21 39.5h15" stroke="#fff176" stroke-width="7" stroke-linecap="round" opacity=".9"/><path d="M22 38h12" stroke="#2a2433" stroke-width="3" stroke-linecap="round"/></svg><span class="bt"><span class="bn">Fluo</span><span class="bs">écrire un article en anglais</span></span></a>
     <p class="sub">Vérifier son texte, trouver la bonne tournure, varier sans perdre en précision.</p>
   </div>
 </header>
@@ -204,8 +562,680 @@
 <div class="toast" id="toast" role="status"></div>
 <footer><div class="wrap">Pour aller plus loin : l'<a href="https://www.phrasebank.manchester.ac.uk/" style="color:var(--blue)">Academic Phrasebank</a> (Université de Manchester), Writefull dans Overleaf, et 3 à 5 articles récents de la revue visée.</div></footer>
 
-<script src="js/data.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/app.js"></script>
+<script>
+/* Données de Fluo : phrases, mots, connecteurs, faux amis, checklist, lexique. Modifiable librement. */
+/* ---------- données : phrases ---------- */
+const P=[
+['Résumé',[['Structure en 5 phrases',['… has attracted growing attention in recent years.','… is a critical issue for …','This paper presents / proposes / investigates …','The approach combines X with Y to …','The method is validated through numerical simulations and experiments on …','Results show that the proposed strategy reduces X by …% compared with …','The findings provide insight into / offer guidelines for …']]]],
+['Introduction',[
+ ['Poser le contexte',['X has attracted growing / considerable attention in recent years.','X plays a key role in …','X is a central issue in …','With the emergence of …, there is an increasing need for …','A wide range of applications rely on …','X has become a major concern for …','X is widely recognised as …','Over the past decade, significant progress has been made in …','X remains one of the main challenges in …','In the context of …, X is of particular interest.']],
+ ['Résumer l\'état de l\'art',['Several approaches have been proposed to …','Early work focused on …, whereas more recent studies have …','[12] pioneered …','[12] extended this framework to …','Building on [5], the authors of [7] introduced …','A comprehensive review can be found in [3].','Existing methods can be broadly classified into three categories: …','A common approach consists in …','This line of research was further developed in …','Among the most widely used techniques are …','[4] reported / argued / pointed out that …','Similar conclusions were drawn in …']],
+ ['Pointer un manque',['However, little attention has been paid to …','To the best of our knowledge, no study has addressed …','These methods typically assume …, which does not hold when …','Despite these advances, X remains an open problem.','X remains largely unexplored.','A major limitation of existing approaches is …','Most studies are restricted to …','These approaches suffer from …','The question of … has received limited attention.','Such methods are ill-suited to …','The influence of X on Y is still poorly understood.']],
+ ['Annoncer la contribution',['This paper addresses this gap by …','The main contributions of this work are threefold:','In contrast to previous work, the proposed approach …','Unlike [8], we explicitly account for …','The novelty of this work lies in …','The objective of this study is to …','This work extends our previous study [10] by …','The remainder of this paper is organised as follows.','Section 3 is devoted to …; Section 4 details …; concluding remarks are given in Section 6.']]]],
+['Méthode',[
+ ['Système et hypothèses',['The system under consideration consists of …','The model is derived from / based on …','Under the assumption that …','For the sake of simplicity / tractability, we neglect …','Without loss of generality, we assume …','The dynamics are described by …','X is modelled as a first-order lag.','The following assumptions are made:','This assumption is reasonable since …','X is considered constant over the time horizon.','Coupling effects are taken into account through …','A lumped-parameter model is adopted.']],
+ ['Commande, identification, essais',['The control law is designed so as to …','The controller is synthesised using …','Stability is guaranteed provided that …','The parameters were identified from …','A least-squares estimation was carried out.','The experimental set-up is depicted in Fig. 2.','Measurements were sampled at 1 kHz.','Tests were performed under …','Each test was repeated five times to ensure repeatability.','The procedure is summarised in Algorithm 1.','The model was implemented in MATLAB/Simulink.','The controller runs in real time on a dSPACE platform.']],
+ ['Équations',['The equation of motion reads …','… where m denotes the mass.','Substituting (3) into (5) yields …','Rearranging terms leads to …','Differentiating (2) with respect to time gives …','It follows from (4) that …','Equation (6) can be rewritten as …','Let x be the state vector.','It should be noted that …','Recall that …','The proof is given in Appendix A.','… where the superscript ⊤ denotes transposition.']]]],
+['Figures',[['Commenter une figure',['Fig. 4 depicts / reports / compares …','The left panel shows …, while the right panel …','The dashed line corresponds to …','Solid lines denote simulations; markers denote measurements.','The shaded area represents the ±1σ band.','Table 2 lists / summarises the parameters.','The grey region indicates the saturation zone.','Results are plotted on a logarithmic scale.','The inset provides a close-up view of …','Values are normalised with respect to …']]]],
+['Résultats',[
+ ['Présenter',['As can be seen in Fig. 4, …','As shown in Table 2, …','The results are summarised in Table 3.','The simulated and measured responses are in good agreement.','The model reproduces the measured behaviour with an RMS error below …%.','The proposed controller reduces the peak roll angle by …%.','It is worth noting that …','Interestingly, …','A closer look at Fig. 5 reveals that …','Of particular interest is …']],
+ ['Tendances',['X increases steadily with …','X rises sharply above …','X decreases gradually as …','X drops sharply beyond …','X levels off at …','X remains constant over …','X fluctuates around …','X reaches a maximum at …','The error converges to zero.','X scales with …','X is inversely proportional to …']],
+ ['Comparer',['Compared with the passive case, …','Relative to …, X …','X outperforms Y in terms of …','X yields comparable performance to Y while requiring …','This is consistent with / in line with the findings of [9].','In contrast, the open-loop configuration …','A trade-off between X and Y is observed.','X exhibits a lower overshoot than Y, at the expense of a longer settling time.','The difference becomes more pronounced at high speed.','Both approaches perform similarly, except for …','These results contrast with those reported in [6].']],
+ ['Quantifier',['a twofold / threefold increase','an order of magnitude lower','on average','up to …','remains within ±2%','ranges from X to Y','is of the order of …','falls below …','exceeds …','a reduction of 20% (≠ a reduction to 20%)','percentage points (différence entre deux %)']]]],
+['Discussion',[
+ ['Interpréter',['This can be attributed to …','This can be explained by …','This behaviour stems from / arises from …','A possible explanation is that …','This highlights the importance of …','These findings imply that …','This discrepancy is likely due to unmodelled dynamics.','This confirms the relevance of …','From a practical standpoint, …','This has important implications for …','One may argue that …; however, …']],
+ ['Nuancer',['These results suggest that …','X appears to …','X is likely to …','X tends to …','To some extent, …','In most cases, …','Under these conditions, …','These results should be interpreted with caution, since …','Within the operating range considered, …','Although preliminary, these results …']]]],
+['Conclusion',[
+ ['Limites',['The present study is limited to …','One limitation of this approach is that …','The validity of the model is restricted to …','The proposed method relies on the availability of …','The experimental validation was conducted on a reduced-scale prototype only.','These conclusions may not extend to …']],
+ ['Perspectives',['Future work will focus on …','A natural extension would be to …','This opens the way to …','This paves the way for …','Further research is needed to …','It would be of interest to …','Experimental validation on the full-scale vehicle is ongoing.']],
+ ['Conclure',['This paper has presented …','The results demonstrate that …','Overall, these results …','Taken together, these results …','The main outcome of this work is …','The proposed framework provides a basis for …']],
+ ['Remerciements',['This work was supported by … under grant …','The authors gratefully acknowledge …','The authors would like to thank … for fruitful discussions.']]]],
+['Reviewers',[['Répondre aux reviewers',['We thank the reviewer for this insightful comment.','We agree with the reviewer that …; accordingly, Section 3 has been revised.','Following the reviewer\'s suggestion, we have added …','This point has been clarified in the revised manuscript (p. 5, l. 12).','We respectfully disagree with this comment, since …','While we acknowledge this limitation, … lies beyond the scope of the present paper.','The reviewer raises an important point.','Changes are highlighted in blue in the revised version.']]]]
+];
+
+/* ---------- données : mots ---------- */
+const W=[
+['Verbes',[
+['show','demonstrate, indicate, reveal, highlight, confirm, illustrate, suggest, point to','demonstrate = preuve forte ; indicate / suggest = plus prudent ; illustrate pour une figure ; reveal = met au jour quelque chose de caché.'],
+['use','employ, rely on, adopt, exploit, leverage, resort to, make use of, draw on, harness','rely on = dépendance ; exploit = tirer parti d\'une propriété ; resort to = faute de mieux ; draw on = s\'inspirer de travaux.'],
+['study','investigate, examine, analyse, assess, explore, address, scrutinise, look into','address un problème ; assess une performance ; explore = plus ouvert.'],
+['give','yield, provide, produce, result in, lead to, deliver, afford, give rise to','The proposed law yields a 30 % reduction ; give rise to = provoquer (souvent un effet indésirable).'],
+['improve','enhance, increase, outperform, mitigate, reduce, refine, boost, strengthen','mitigate oscillations, enhance robustness, refine the model, outperform a baseline.'],
+['find','observe, identify, obtain, establish, determine, uncover, detect','establish = résultat théorique ; observe = expérimental.'],
+['propose','introduce, present, put forward, develop, design, derive, formulate, devise','derive un modèle ; formulate un problème d\'optimisation ; devise une stratégie.'],
+['compute','calculate, evaluate, estimate, determine, quantify, approximate','estimate si incertitude ; quantify pour mesurer un effet.'],
+['depend on','be governed by, be driven by, hinge on, be a function of, vary with','The damping force is governed by the valve opening.'],
+['affect','influence, impact, alter, govern, modulate, degrade, compromise','affect (verbe) ≠ effect (nom). compromise stability = négatif.'],
+['explain','account for, clarify, elucidate, shed light on, justify','account for = expliquer ou prendre en compte ; shed light on un mécanisme.'],
+['need','require, call for, necessitate, entail, demand','This approach entails a higher computational cost.'],
+['change','vary, modify, adjust, alter, shift, evolve, fluctuate','adjust = volontaire ; fluctuate = autour d\'une valeur ; shift = décalage.'],
+['keep','maintain, preserve, retain, sustain','preserve stability, retain the dominant dynamics.'],
+['remove','eliminate, discard, suppress, filter out, reject','reject disturbances (vocabulaire de l\'automatique).'],
+['check','verify, validate, assess, ascertain, cross-check','validate un modèle sur données ; verify une condition.'],
+['choose','select, opt for, set, tune, adopt','The gains were tuned to … ; set to pour une valeur.'],
+['solve','tackle, overcome, resolve, handle, circumvent','circumvent = contourner une difficulté.'],
+['reach','achieve, attain, converge to, settle at','The error converges to zero ; the output settles at …'],
+['try to','aim to, seek to, attempt to, strive to','This work seeks to … (plus élégant que tries to).']]],
+['Adjectifs',[
+['important','key, crucial, critical, essential, major, central, pivotal, prominent','significant = à réserver au sens statistique en cas d\'ambiguïté.'],
+['big','substantial, considerable, marked, pronounced, notable, sizeable','a marked decrease, a pronounced overshoot.'],
+['small','slight, marginal, modest, limited, negligible, minor','negligible = qu\'on peut ignorer.'],
+['good','satisfactory, accurate, effective, robust, favourable, reliable, sound','Choisir selon le critère : précision, efficacité, robustesse.'],
+['bad','poor, inadequate, unsatisfactory, degraded, detrimental','detrimental to stability = nuisible à.'],
+['new','novel, original, alternative, recent, emerging','novel est très fréquent : ne pas le répéter.'],
+['hard','challenging, demanding, non-trivial, intricate, cumbersome','cumbersome = lourd à mettre en œuvre.'],
+['easy','straightforward, simple, tractable, convenient','tractable = qu\'on peut résoudre ou calculer.'],
+['similar','comparable, analogous, akin to, consistent with','akin to = registre soutenu.'],
+['main','primary, principal, dominant, predominant, chief','the dominant mode.'],
+['many','numerous, a wide range of, a variety of, a host of, multiple','a number of + pluriel ; the number of + singulier.']]],
+['Adverbes',[
+['very','highly, particularly, considerably, remarkably, substantially','Souvent mieux : supprimer very et prendre un adjectif plus fort.'],
+['also','moreover, furthermore, in addition, likewise, similarly','Pas trois Moreover de suite.'],
+['clearly','evidently, markedly, distinctly, unambiguously','clearly peut sonner arrogant si ce n\'est pas évident.'],
+['mainly','primarily, predominantly, largely, chiefly, essentially','The error is largely due to …'],
+['nearly','approximately, roughly, almost, virtually','virtually unchanged.'],
+['only','solely, exclusively, merely, purely','merely minimise (« ne … que »).']]]];
+
+const C=[['Ajouter','moreover, furthermore, in addition, besides, additionally, likewise'],['Opposer','however, nevertheless, nonetheless, yet, whereas, while, in contrast, conversely, on the other hand'],['Concéder','although, even though, despite, in spite of, admittedly, albeit'],['Cause','because, since, as, owing to, due to, given that, in view of'],['Conséquence','therefore, thus, hence, consequently, as a result, accordingly, it follows that'],['But','in order to, so as to, so that, to this end'],['Condition','provided that, as long as, unless, assuming that'],['Exemple','for instance, for example, e.g., such as, namely, in particular, notably'],['Reformuler','in other words, that is, i.e., more precisely, put differently'],['Préciser','specifically, in this respect, in this regard'],['Séquence','first, then, subsequently, finally, next, prior to, once'],['Simultané','meanwhile, simultaneously, concurrently, in parallel'],['Conclure','overall, in summary, to sum up, ultimately']];
+
+const F=[['actually','en fait, en réalité','currently, at present (= actuellement)'],['eventually','finalement, à terme','possibly, if needed (= éventuellement)'],['sensible','raisonnable','sensitive (= sensible)'],['to realise','se rendre compte','carry out, perform, build (= réaliser)'],['important (une grandeur)','—','large, high, substantial'],['command (un signal)','ordre','control input, control signal'],['to control (= vérifier)','commander, réguler','check, verify'],['to precise','—','specify, clarify'],['to assist to','aider','attend (= assister à)'],['to pretend','faire semblant','claim (= prétendre)'],['to resume','reprendre','summarise (= résumer)'],['consequent','qui résulte de','considerable, substantial (= conséquent)'],['conductor','chef d\'orchestre, conducteur électrique','driver (véhicule)'],['experience (= essai)','vécu, expérience acquise','experiment, test'],['manipulation (TP)','manipulation (péjoratif)','experiment, lab session'],['a formation','formation géologique','training'],['a problematic','—','the problem, the research question'],['a thematic','—','a topic, a theme'],['dispositive','—','device, set-up'],['allows to + verbe','incorrect','allows us to …, enables X to …'],['permits to','incorrect','makes it possible to …'],['a performance','un spectacle','performance (indénombrable)'],['informations, datas','—','information, data'],['an equipment, a research','—','a piece of equipment, a study'],['in this paper, we will','futur inutile','In this paper, we present …'],['thanks to (répété)','familier','owing to, by means of, through'],['at the opposite','—','conversely, on the contrary'],['in the same time','—','at the same time, meanwhile'],['according to me','—','in our view'],['an hysteresis','—','a hysteresis (h aspiré)'],['depending of','—','depending on'],['since 2 years','—','for two years']];
+
+const CK=[['Avant d\'écrire',['Je peux résumer la contribution en une phrase','J\'ai lu 3 à 5 articles récents de la revue visée','J\'ai vérifié le format de la revue (longueur, UK/US, références)']],
+['Titre et résumé',['Le titre contient les mots-clés qu\'un lecteur chercherait','Le résumé suit contexte, problème, méthode, résultat, portée','Le résumé donne au moins un chiffre clé','Pas de référence ni d\'abréviation non définie dans le résumé']],
+['Introduction',['Le manque dans la littérature est explicite','Les contributions sont listées clairement','Chaque référence citée sert l\'argument','Le plan de l\'article est annoncé']],
+['Méthode',['Toutes les hypothèses sont énoncées et justifiées','Chaque variable est définie à sa première apparition','Les notations sont cohérentes partout','Les essais ou simulations sont reproductibles (paramètres, fréquences, logiciels)']],
+['Résultats et figures',['Chaque figure est citée dans le texte avant d\'apparaître','Axes avec unités, police lisible une fois imprimé','Les légendes se comprennent sans le texte','La comparaison se fait avec une référence pertinente (passif, état de l\'art)','Les résultats sont chiffrés, pas seulement décrits']],
+['Discussion et conclusion',['Les écarts modèle / mesure sont expliqués','Les limites sont reconnues','La conclusion n\'introduit aucun nouveau résultat','Les perspectives sont concrètes']],
+['Langue',['Le vérificateur ne signale plus de faux ami','Un même concept = un même terme partout','Ni contraction, ni futur inutile','Phrases de 30 mots au plus en général']],
+['Avant soumission',['Les co-auteurs ont relu et validé','Les références sont complètes et au bon format','Financements et remerciements mentionnés','La lettre au rédacteur (cover letter) est prête']]];
+
+
+const SAMPLE="Actually, semi-active dampers are very important for vehicle stability. In this paper, we will present a novel control law which allows to reduce the roll angle. The model shows that the damping force depends of the valve opening. Moreover, the results show that the proposed approach is very efficient. Moreover, we don't consider the actuator dynamics because it's too complex and the informations about the hydraulic circuit are limited. We perform an analysis of the closed-loop behaviour and of the modeling errors. The MPC controller is compared with a closed loop PID controller. Eventually, the experiments realized on the test bench show an important reduction of the oscillations, thanks to the observer, thanks to the feedback and thanks to the careful tuning of the gains of the controller in the different operating conditions considered in this study, which is a novel result.";
+
+/* ---------- lexique technique FR → EN : [français, anglais, usage / collocation, domaine] ---------- */
+const LEX=[
+['commande (la discipline)','control','control theory, control engineering ; « command » = un ordre','Automatique'],
+['loi de commande','control law','design / synthesise a control law','Automatique'],
+['signal de commande','control input, control signal','the control input u(t) ; jamais « command »','Automatique'],
+['correcteur, régulateur','controller','a PID controller, the controller gains','Automatique'],
+['asservissement','closed-loop control, feedback control','servo = surtout pour un servomoteur ou une position','Automatique'],
+['boucle fermée / ouverte','closed loop / open loop','nom : in closed loop ; adjectif : a closed-loop test','Automatique'],
+['consigne','setpoint, reference','track a reference ; reach the setpoint','Automatique'],
+['suivre une consigne','track a reference','reference tracking, tracking error','Automatique'],
+['erreur statique','steady-state error','zero steady-state error','Automatique'],
+['dépassement','overshoot','a 10 % overshoot ; overshoot the setpoint','Automatique'],
+['temps de réponse','settling time','à 5 % : 5 % settling time ; rise time = temps de montée','Automatique'],
+['temps de montée','rise time','10–90 % rise time','Automatique'],
+['rejet de perturbation','disturbance rejection','reject / attenuate disturbances','Automatique'],
+['bruit de mesure','measurement noise','noise attenuation, sensor noise','Automatique'],
+['bande passante','bandwidth','closed-loop bandwidth of 5 Hz','Automatique'],
+['marge de phase / de gain','phase margin / gain margin','a phase margin of 45°','Automatique'],
+['pôles, placement de pôles','poles, pole placement','place the closed-loop poles','Automatique'],
+['fonction de transfert','transfer function','the transfer function from u to y','Automatique'],
+['représentation d\'état','state-space representation','state-space model, state vector','Automatique'],
+['observateur','observer','a Luenberger observer ; state estimator','Automatique'],
+['commande prédictive','model predictive control (MPC)','prediction horizon, control horizon','Automatique'],
+['commande à gains programmés','gain-scheduled control','gain scheduling with respect to speed','Automatique'],
+['commande par retour d\'état','state feedback control','state feedback gain K','Automatique'],
+['anticipation, action anticipative','feedforward','feedforward compensation','Automatique'],
+['commande robuste','robust control','robust to parameter uncertainties','Automatique'],
+['saturation','saturation','actuator saturation, anti-windup','Automatique'],
+['stabilité asymptotique','asymptotic stability','the origin is asymptotically stable','Automatique'],
+['fonction de Lyapunov','Lyapunov function','a quadratic Lyapunov function candidate','Automatique'],
+['réglage des gains','gain tuning','the gains were tuned to …','Automatique'],
+['commande semi-active','semi-active control','skyhook, groundhook control','Automatique'],
+['modèle orienté commande','control-oriented model','low-order, control-oriented model','Modélisation'],
+['modèle de connaissance','physics-based model, first-principles model','white-box model','Modélisation'],
+['modèle de comportement','data-driven model, black-box model','grey-box model = modèle hybride','Modélisation'],
+['identification','system identification','identify parameters from measured data','Modélisation'],
+['recalage','model updating, calibration','calibrate the model against measurements','Modélisation'],
+['hypothèse simplificatrice','simplifying assumption','under the simplifying assumption that …','Modélisation'],
+['linéariser autour d\'un point de fonctionnement','linearise around an operating point','equilibrium point, operating point','Modélisation'],
+['point de fonctionnement','operating point','across the operating range','Modélisation'],
+['paramètres localisés','lumped parameters','lumped-parameter model','Modélisation'],
+['degré de liberté','degree of freedom (DOF)','a 7-DOF vehicle model','Modélisation'],
+['non-linéarité','nonlinearity','hysteresis, dead zone, saturation','Modélisation'],
+['zone morte','dead zone, deadband','valve deadband','Modélisation'],
+['hystérésis','hysteresis','a hysteresis loop','Modélisation'],
+['retard pur','time delay, dead time','input delay','Modélisation'],
+['constante de temps','time constant','a first-order lag with time constant τ','Modélisation'],
+['premier ordre','first-order system, first-order lag','second-order system','Modélisation'],
+['valider un modèle','validate a model','model validation against experimental data','Modélisation'],
+['écart modèle / mesure','model mismatch, discrepancy','unmodelled dynamics','Modélisation'],
+['dynamique négligée','unmodelled dynamics','neglected high-frequency dynamics','Modélisation'],
+['véhicule multi-articulé','multi-articulated vehicle','articulated vehicle, road train','Véhicule'],
+['convoi','convoy, platoon','platoon = convoi de véhicules autonomes en file','Véhicule'],
+['remorque','trailer','semi-trailer = semi-remorque','Véhicule'],
+['attelage','coupling, hitch','hitch point, articulation joint','Véhicule'],
+['articulation','articulation joint','articulation angle','Véhicule'],
+['essieu','axle','front / rear axle','Véhicule'],
+['roulis','roll','roll angle, roll rate, rollover','Véhicule'],
+['tangage','pitch','pitch angle','Véhicule'],
+['lacet','yaw','yaw rate','Véhicule'],
+['dérive (pneumatique)','sideslip, slip angle','vehicle sideslip angle β ; tyre slip angle α','Véhicule'],
+['accélération latérale','lateral acceleration','in g or m/s²','Véhicule'],
+['transfert de charge','load transfer','lateral load transfer ratio (LTR)','Véhicule'],
+['renversement','rollover','rollover risk, rollover index','Véhicule'],
+['mise en portefeuille','jackknifing','jackknife angle','Véhicule'],
+['ripage, ballant de remorque','trailer sway, snaking','sway mode, snaking oscillation','Véhicule'],
+['changement de voie','lane change','double lane change (ISO 3888)','Véhicule'],
+['virage','cornering, turn','steady-state cornering','Véhicule'],
+['tenue de route','handling','handling and stability','Véhicule'],
+['confort','ride comfort','ride comfort vs road holding','Véhicule'],
+['suspension','suspension','sprung / unsprung mass','Véhicule'],
+['masse suspendue','sprung mass','unsprung mass = masse non suspendue','Véhicule'],
+['pneumatique','tyre (UK), tire (US)','tyre model, cornering stiffness','Véhicule'],
+['rigidité de dérive','cornering stiffness','N/rad','Véhicule'],
+['empattement','wheelbase','track width = voie','Véhicule'],
+['centre de gravité','centre of gravity (CoG)','CoG height','Véhicule'],
+['amortisseur','damper','shock absorber = plutôt usage grand public','Hydraulique & mécatronique'],
+['amortissement','damping','damping coefficient, damping ratio','Hydraulique & mécatronique'],
+['taux d\'amortissement','damping ratio','ζ','Hydraulique & mécatronique'],
+['vérin','actuator, cylinder','hydraulic cylinder ; double-acting cylinder','Hydraulique & mécatronique'],
+['tige de vérin','piston rod','rod side / piston side','Hydraulique & mécatronique'],
+['chambre (de vérin)','chamber','rod-side chamber, piston-side chamber','Hydraulique & mécatronique'],
+['distributeur','directional control valve','4/3 directional valve','Hydraulique & mécatronique'],
+['électrovanne','solenoid valve','proportional solenoid valve','Hydraulique & mécatronique'],
+['vanne proportionnelle','proportional valve','valve opening, spool position','Hydraulique & mécatronique'],
+['bobine','coil, solenoid','coil current','Hydraulique & mécatronique'],
+['orifice, restriction','orifice, restriction','orifice flow equation','Hydraulique & mécatronique'],
+['débit','flow rate','volumetric flow rate Q','Hydraulique & mécatronique'],
+['perte de charge','pressure drop','pressure loss across the valve','Hydraulique & mécatronique'],
+['accumulateur','accumulator','gas-charged accumulator','Hydraulique & mécatronique'],
+['module de compressibilité','bulk modulus','effective bulk modulus of the oil','Hydraulique & mécatronique'],
+['fuite','leakage','internal leakage','Hydraulique & mécatronique'],
+['frottement sec','Coulomb friction, dry friction','viscous friction = frottement visqueux','Hydraulique & mécatronique'],
+['carte électronique','printed circuit board (PCB)','PCB design, board','Hydraulique & mécatronique'],
+['hacheur, MLI','PWM driver, pulse-width modulation','PWM duty cycle','Hydraulique & mécatronique'],
+['capteur','sensor','displacement sensor, pressure sensor','Essais & mesure'],
+['capteur de déplacement','displacement sensor, LVDT','linear position sensor','Essais & mesure'],
+['centrale inertielle','inertial measurement unit (IMU)','gyroscope, accelerometer','Essais & mesure'],
+['banc d\'essai','test bench, test rig','hardware-in-the-loop (HIL) test bench','Essais & mesure'],
+['essai, manip','experiment, test','run an experiment, conduct tests ; jamais « manipulation »','Essais & mesure'],
+['campagne d\'essais','test campaign','an experimental campaign','Essais & mesure'],
+['montage expérimental','experimental set-up','set-up (nom) / set up (verbe)','Essais & mesure'],
+['maquette, prototype à échelle réduite','reduced-scale prototype, scale model','1:5 scale prototype','Essais & mesure'],
+['taille réelle','full-scale','full-scale vehicle','Essais & mesure'],
+['acquisition','data acquisition','acquisition system, sampled at 1 kHz','Essais & mesure'],
+['fréquence d\'échantillonnage','sampling frequency, sampling rate','sampling period Ts','Essais & mesure'],
+['temps réel','real time (nom), real-time (adj.)','runs in real time ; a real-time platform','Essais & mesure'],
+['étalonnage','calibration','calibrate the sensor','Essais & mesure'],
+['répétabilité','repeatability','reproducibility = reproductibilité','Essais & mesure'],
+['incertitude de mesure','measurement uncertainty','± 2 % uncertainty','Essais & mesure'],
+['écart-type','standard deviation','mean ± one standard deviation','Essais & mesure'],
+['valeur efficace','root mean square (RMS) value','RMS error','Essais & mesure'],
+['erreur quadratique moyenne','root mean square error (RMSE)','mean absolute error (MAE)','Essais & mesure'],
+['filtre passe-bas','low-pass filter','cut-off frequency','Maths & signal'],
+['fréquence de coupure','cut-off frequency','a 10 Hz cut-off','Maths & signal'],
+['réponse indicielle','step response','impulse response = réponse impulsionnelle','Maths & signal'],
+['réponse fréquentielle','frequency response','Bode plot','Maths & signal'],
+['régime permanent / transitoire','steady state / transient','steady-state value ; transient response','Maths & signal'],
+['valeur propre','eigenvalue','eigenvector = vecteur propre','Maths & signal'],
+['matrice définie positive','positive definite matrix','P ≻ 0','Maths & signal'],
+['inégalité matricielle linéaire','linear matrix inequality (LMI)','LMI-based synthesis','Maths & signal'],
+['problème d\'optimisation','optimisation problem','cost function, constraints, solver','Maths & signal'],
+['fonction de coût','cost function, objective function','minimise the cost function','Maths & signal'],
+['contrainte','constraint','subject to the constraints','Maths & signal'],
+['pas de temps','time step','fixed-step solver','Maths & signal'],
+['condition initiale','initial condition','zero initial conditions','Maths & signal'],
+['démonstration','proof','the proof is given in Appendix A','Maths & signal'],
+['sans perte de généralité','without loss of generality','—','Maths & signal'],
+['thèse CIFRE','industrial PhD (CIFRE)','in partnership with …','Rédaction & labo'],
+['directeur de thèse','PhD supervisor','co-supervisor = co-encadrant(e)','Rédaction & labo'],
+['soutenance','PhD defence (UK), defense (US)','viva = soutenance au Royaume-Uni','Rédaction & labo'],
+['article de revue','journal paper, journal article','conference paper = article de conférence','Rédaction & labo'],
+['actes de conférence','conference proceedings','—','Rédaction & labo'],
+['relecteur','reviewer','reviewer comments, review report','Rédaction & labo'],
+['éditeur associé','associate editor','handling editor','Rédaction & labo'],
+['soumettre','submit','submission, revised manuscript','Rédaction & labo'],
+['révision majeure / mineure','major / minor revision','accept, reject','Rédaction & labo'],
+['état de l\'art','state of the art (nom), state-of-the-art (adj.)','a review of the state of the art','Rédaction & labo'],
+['travaux futurs','future work','indénombrable : no « future works »','Rédaction & labo'],
+['remerciements','acknowledgements (UK), acknowledgments (US)','—','Rédaction & labo']
+];
+
+const SAMPLE_TEX=String.raw`\documentclass{article}
+\begin{document}
+\begin{abstract}
+Multi-articulated vehicles are sensitive to roll and trailer sway. This paper presents a semi-active damping strategy for a convoy of light urban vehicles. The approach combines a control-oriented damper model with a gain-scheduled controller. Simulations and experiments on a reduced-scale prototype demonstrate a marked reduction of the roll angle.
+\end{abstract}
+
+\section{Introduction}
+Light urban convoys are an emerging solution for passenger transport~\cite{smith2021,lee2023}. However, little attention has been paid to their roll stability. The model predictive control (MPC) approaches of~\cite{wang2022} rely on active actuators. In this paper, we will present a semi-active alternative. The set-up is shown in Fig.~\ref{fig:bench} and the results in Fig.~\ref{fig:roll}.
+
+\section{Modelling}
+The damper is modelled as a first-order lag, see \eqref{eq:damper}.
+\begin{equation}
+\tau \dot{F} + F = c(i)\,v \label{eq:damper}
+\end{equation}
+\begin{equation}
+c(i) = c_0 + k\,i \label{eq:coef}
+\end{equation}
+The parameters are listed in Table~\ref{tab:param}.
+
+\begin{figure}
+\caption{Roll angle during a double lane change.}\label{fig:roll}
+\end{figure}
+\begin{figure}
+\caption{Experimental set-up.}\label{fig:bench}
+\end{figure}
+\begin{figure}
+\caption{Valve characteristic.}\label{fig:valve}
+\end{figure}
+
+\section{Results}
+The MPC controller is compared with the passive configuration (see Fig.~\ref{fig:speed}). The proposed controller reduces the roll angle.
+\end{document}
+`;
+
+const REVIEW_EX=`Reviewer 1
+
+1. The novelty of the paper with respect to [12] is not clear. The authors should better highlight their contribution.
+
+2. The damper model neglects the oil compressibility. Please justify this assumption.
+
+3. Fig. 5 is hard to read; the axis labels are too small.
+
+4. It would be interesting to validate the controller on the full-scale vehicle.`;
+
+</script>
+<script>
+/* Moteur du vérificateur : règles et analyse, sans DOM (testé par tests/engine.test.js). */
+/* ---------- vérificateur : règles ---------- */
+const inf=(v,f)=>{if(v.includes(' ')){const [a,...r]=v.split(' ');return inf(a,f)+' '+r.join(' ')}
+  if(f==='s')return /[^aeiou]y$/.test(v)?v.slice(0,-1)+'ies':/(s|sh|ch|x)$/.test(v)?v+'es':v+'s';
+  if(f==='ed')return /e$/.test(v)?v+'d':/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ied':v+'ed';
+  if(f==='ing')return /e$/.test(v)?v.slice(0,-1)+'ing':v+'ing';return v};
+const form=(m,base)=>{m=m.toLowerCase();if(m===base)return '';if(/ing$/.test(m))return 'ing';if(/(ed|wn|n)$/.test(m))return 'ed';if(/s$/.test(m))return 's';return ''};
+const verbAlts=(base,list)=>m=>list.map(v=>inf(v,form(m,base)));
+const CONTR={"don't":'do not',"doesn't":'does not',"didn't":'did not',"isn't":'is not',"aren't":'are not',"wasn't":'was not',"weren't":'were not',"can't":'cannot',"won't":'will not',"it's":'it is',"that's":'that is',"there's":'there is',"we're":'we are',"we've":'we have',"let's":'let us',"couldn't":'could not',"shouldn't":'should not',"hasn't":'has not',"haven't":'have not',"wouldn't":'would not'};
+const R=[
+{id:'actually',re:/\bactually\b/gi,t:'e',m:'Faux ami : actually = « en fait ». Pour « actuellement » :',a:['currently','at present']},
+{id:'eventually',re:/\beventually\b/gi,t:'e',m:'Faux ami : eventually = « finalement, à terme ». Pour « éventuellement » :',a:['possibly','if needed','ultimately']},
+{id:'realise',re:/\breali[sz](e|es|ed|ing)\b/gi,t:'e',m:'Faux ami : realise = « se rendre compte ». Pour « réaliser » un essai, un montage :',a:m=>['carry out','perform','build'].map(v=>inf(v,form(m,'realise')))},
+{id:'sensible',re:/\bsensible\b/gi,t:'e',m:'Faux ami : sensible = « raisonnable ». Pour « sensible » :',a:['sensitive']},
+{id:'allowto',re:/\b(allow|allows|allowed|allowing|permit|permits|permitted) to\b/gi,t:'e',m:'Incorrect : allow / permit ne se construisent pas avec « to » + verbe directement.',a:m=>{const v=m.split(' ')[0];return [v+' us to','makes it possible to']}},
+{id:'uncount',re:/\b(informations|datas|equipments|researches|knowledges|softwares|feedbacks|advices)\b/gi,t:'e',m:'Nom indénombrable en anglais : pas de pluriel.',a:m=>[m.slice(0,-1)]},
+{id:'dependof',re:/\b(depend|depends|depended|depending) of\b/gi,t:'e',m:'Préposition : depend on.',a:m=>[m.replace(/ of$/i,' on')]},
+{id:'sametime',re:/\bin the same time\b/gi,t:'e',m:'Expression : at the same time.',a:['at the same time','meanwhile']},
+{id:'opposite',re:/\bat the opposite\b/gi,t:'e',m:'Calque du français.',a:['conversely','on the contrary']},
+{id:'accme',re:/\baccording to me\b/gi,t:'e',m:'Calque du français, à éviter dans un article.',a:['in our view']},
+{id:'anh',re:/\ban (hysteresis|hypothesis|hydraulic|high|half)\b/gi,t:'e',m:'Le h est aspiré : « a », pas « an ».',a:m=>['a '+m.slice(3)]},
+{id:'since',re:/\bsince (\d+|two|three|four|five|several|many) (years|months|weeks|days|decades)\b/gi,t:'e',m:'Durée : for, pas since (since = depuis une date).',a:m=>['for '+m.slice(6)]},
+{id:'problematic',re:/\b(a|the) (problematic|thematic)\b/gi,t:'e',m:'Calque du français : problematic / thematic sont des adjectifs.',a:m=>/problematic/i.test(m)?[m.split(' ')[0]+' problem',m.split(' ')[0]+' research question']:[m.split(' ')[0]+' topic']},
+{id:'dispositive',re:/\bdispositives?\b/gi,t:'e',m:'Calque de « dispositif ».',a:['device','set-up']},
+{id:'pretend',re:/\bpretend(s|ed)?\b/gi,t:'e',m:'Faux ami : pretend = « faire semblant ». Pour « prétendre » :',a:m=>[inf('claim',form(m,'pretend'))]},
+{id:'resume',re:/\bresume(s|d)?\b/gi,t:'e',m:'Faux ami : resume = « reprendre ». Pour « résumer » :',a:m=>[inf('summarise',form(m,'resume'))]},
+{id:'consequent',re:/\bconsequent\b/gi,t:'e',m:'Faux ami : consequent = « qui résulte de ». Pour « conséquent » :',a:['considerable','substantial']},
+{id:'assist',re:/\bassist(s|ed)? to\b/gi,t:'e',m:'Faux ami : assist = « aider ». Pour « assister à » :',a:m=>[inf('attend',form(m.split(' ')[0],'assist'))]},
+{id:'manip',re:/\bmanipulations?\b/gi,t:'e',m:'« manipulation » est péjoratif en anglais. Pour une manip de labo :',a:['experiment','test']},
+{id:'experience',re:/\bexperiences? (was|were|is|are|has|have) (conducted|performed|carried|realised|realized|done)\b/gi,t:'e',m:'Faux ami : experience = vécu. Un essai = experiment.',a:m=>[m.replace(/experience/i,'experiment')]},
+{id:'precise',re:/\b(to|we|us|must|should|let) precise\b/gi,t:'e',m:'precise est un adjectif. Pour « préciser » :',a:m=>[m.replace(/precise$/i,'specify'),m.replace(/precise$/i,'clarify')]},
+{id:'importantq',re:/\bimportant (reduction|increase|decrease|number|amount|error|gain|variation|difference|improvement|delay|overshoot|drop|rise)s?\b/gi,t:'e',m:'Pour une grandeur, important sonne français.',a:m=>['substantial','large','marked','considerable'].map(a=>a+m.slice(9))},
+{id:'contr',re:/\b(don|doesn|didn|isn|aren|wasn|weren|can|won|it|that|there|we|let|couldn|shouldn|hasn|haven|wouldn)['’](t|s|re|ve)\b/gi,t:'e',m:'Pas de contraction dans un article.',a:m=>{const k=m.toLowerCase().replace('’',"'");return CONTR[k]?[CONTR[k]]:[]}},
+{id:'spacepunct',re:/[  ]+[:;?!]/g,t:'s',m:'Pas d\'espace avant : ; ? ! en anglais.',a:m=>[m.trim()]},
+{id:'will',re:/\b(we will|will be) (present|presented|describe|described|detail|detailed|discuss|discussed|show|shown|introduce|introduced|propose|proposed)\b/gi,t:'s',m:'Futur inutile : le présent suffit pour décrire l\'article.',a:m=>/^we/i.test(m)?['we '+m.split(' ').pop()]:['is '+m.split(' ').pop(),'are '+m.split(' ').pop()]},
+{id:'thereis',re:/(?<=^|[.!?]\s{1,3})There (is|are)\b/g,t:'s',m:'Tournure faible : donne un vrai sujet à la phrase (« A delay affects… »).',a:[]},
+{id:'nomin',re:/\b(perform(s|ed|ing)?|carr(y|ies|ied|ying) out|conduct(s|ed)?) an? (analysis|comparison|investigation|evaluation|optimi[sz]ation|estimation) of\b/gi,t:'s',m:'Tournure nominale lourde : un verbe est plus direct.',a:m=>{const n=m.match(/(analysis|comparison|investigation|evaluation|optimi[sz]ation|estimation)/i)[1].toLowerCase();const v={analysis:'analyse',comparison:'compare',investigation:'investigate',evaluation:'evaluate',optimisation:'optimise',optimization:'optimize',estimation:'estimate'}[n];return [v,inf(v,'s'),inf(v,'ed')]}},
+{id:'nomin2',re:/\b(make|makes|made) a comparison (between|of)\b/gi,t:'s',m:'Tournure nominale lourde.',a:['compare','compares','compared']},
+{id:'nomin3',re:/\b(give|gives|gave) a description of\b/gi,t:'s',m:'Tournure nominale lourde.',a:['describe','describes','described']},
+{id:'nomin4',re:/\b(has|have|had) an influence on\b/gi,t:'s',m:'Tournure nominale lourde.',a:['influences','influence','influenced']},
+{id:'takeinto',re:/\btak(e|es|en|ing) into consideration\b/gi,t:'s',m:'Plus direct :',a:m=>[inf('consider',form(m.split(' ')[0].replace(/en$/,'ed'),'take'))]},
+{id:'able',re:/\b(is|are) able to\b/gi,t:'s',m:'Plus direct :',a:['can']},
+{id:'factthat',re:/\bdue to the fact that\b/gi,t:'s',m:'Plus direct :',a:['because','since']},
+{id:'inorder',re:/\bin order to\b/gi,t:'s',m:'« to » suffit souvent (garde in order to si la phrase devient ambiguë).',a:['to','so as to']},
+{id:'lot',re:/\b(a lot of|lots of|plenty of)\b/gi,t:'s',m:'Registre familier.',a:['many','numerous','considerable']},
+{id:'big',re:/\b(big|huge|tiny)\b/gi,t:'s',m:'Registre familier.',a:m=>/tiny/i.test(m)?['small','slight','negligible']:['large','substantial','considerable']},
+{id:'nowadays',re:/\bnowadays\b/gi,t:'s',m:'Registre familier.',a:['currently','at present','today']},
+{id:'really',re:/\b(really|pretty much|kind of|sort of)\b/gi,t:'s',m:'Registre familier : à supprimer ou remplacer.',a:['','considerably']},
+{id:'very',re:/\bvery\b/gi,skip:(t,m)=>/^\s+(high|low)[- ]frequenc|^\s+large[- ]scale/i.test(t.slice(m.index+4,m.index+30)),t:'s',m:'very affaiblit souvent la phrase : supprime-le ou prends un mot plus fort.',a:['','highly','particularly']},
+{id:'thing',re:/\b(thing|things)\b/gi,t:'s',m:'Trop vague dans un article : nomme l\'objet.',a:[]},
+{id:'get',re:/\b(get|gets|got|getting)\b/gi,t:'s',m:'Registre familier.',a:m=>({get:['obtain','achieve'],gets:['obtains','becomes'],got:['obtained','achieved'],getting:['obtaining','becoming']})[m.toLowerCase()]||[]},
+{id:'thanks',re:/\bthanks to\b/gi,t:'s',m:'Un peu familier, surtout répété.',a:['owing to','through','by means of']}
+];
+const REP=[
+{id:'show',re:/\b(show|shows|showed|shown|showing)\b/gi,n:3,a:verbAlts('show',['demonstrate','indicate','reveal','highlight','illustrate'])},
+{id:'use',re:/\b(use|uses|used|using)\b/gi,skip:(t,m)=>/\b(the|a|its|their|this|our|of|in|for)\s+$/i.test(t.slice(Math.max(0,m.index-8),m.index)),n:3,a:verbAlts('use',['employ','exploit','adopt','rely on'])},
+{id:'propose',re:/\b(propose|proposes|proposed|proposing)\b/gi,n:4,a:verbAlts('propose',['introduce','present','develop'])},
+{id:'obtain',re:/\b(obtain|obtains|obtained|obtaining)\b/gi,n:3,a:verbAlts('obtain',['achieve','yield','derive'])},
+{id:'allow',re:/\b(allow|allows|allowed|allowing)\b/gi,n:3,a:verbAlts('allow',['enable','permit'])},
+{id:'important',re:/\bimportant\b/gi,n:2,a:['key','crucial','essential','major']},
+{id:'significant',re:/\bsignificant\b/gi,n:3,a:['substantial','marked','notable']},
+{id:'novel',re:/\bnovel\b/gi,n:2,a:['new','original','alternative']},
+{id:'approach',re:/\bapproach\b/gi,n:4,a:['method','strategy','framework','scheme']},
+{id:'moreover',w:900,re:/\bmoreover\b/gi,n:2,a:['Furthermore','In addition','Besides']},
+{id:'furthermore',w:900,re:/\bfurthermore\b/gi,n:2,a:['Moreover','In addition','Besides']},
+{id:'however',re:/\bhowever\b/gi,n:3,a:['Nevertheless','Yet','In contrast']},
+{id:'thus',re:/\b(thus|therefore|hence)\b/gi,n:4,a:['Consequently','As a result','Accordingly']}
+];
+const UK=/\b(behaviours?|colours?|favour(?:s|ed|able)?|modell(?:ing|ed)|labell(?:ing|ed)|travell(?:ing|ed)|centres?|analys(?:e|ed|es|ing)|(?:optim|minim|maxim|normal|linear|discret|parameter|character|organ|summar|stabil|util|general|synthes|real|emphas|recogn)is(?:e|ed|es|ing|ation|ations))\b/gi;
+const US=/\b(behaviors?|colors?|favor(?:s|ed|able)?|model(?:ing|ed)|label(?:ing|ed)|travel(?:ing|ed)|centers?|analyz(?:e|ed|es|ing)|(?:optim|minim|maxim|normal|linear|discret|parameter|character|organ|summar|stabil|util|general|synthes|real|emphas|recogn)iz(?:e|ed|es|ing|ation|ations))\b/gi;
+const toUS=w=>w.replace(/is(e|ed|es|ing|ation|ations)$/i,'iz$1').replace(/our(s|ed|able)?$/i,'or$1').replace(/ll(ing|ed)$/i,'l$1').replace(/tre(s)?$/i,'ter$1').replace(/ys(e|ed|es|ing)$/i,'yz$1');
+const toUK=w=>w.replace(/iz(e|ed|es|ing|ation|ations)$/i,'is$1').replace(/(behavi|col|fav)or(s|ed|able)?$/i,'$1our$2').replace(/(model|label|travel)(ing|ed)$/i,'$1l$2').replace(/ter(s)?$/i,'tre$1').replace(/yz(e|ed|es|ing)$/i,'ys$1');
+const keepCase=(o,r)=>r&&/^[A-Z]/.test(o)?r[0].toUpperCase()+r.slice(1):r&&/^[a-z]/.test(o)?r[0].toLowerCase()+r.slice(1):r;
+
+
+/* ---------- moteur (sans DOM, testable avec node) ---------- */
+const ACX=new Set(['I','II','III','IV','V','VI','US','UK','EU','USA','PDF','URL','OK','CPU','GPU','MATLAB','IEEE','IFAC','ASME','SAE','CNRS','INSA','PhD','SI','DC','AC','CAD','TM','LaTeX','TeX','BibTeX']);
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const isTex=(t,fmt)=>fmt==='tex'||(fmt!=='txt'&&/\\(begin|section|subsection|cite|ref|eqref|label|documentclass|textbf|emph)\b|(^|[^\\])\$[^$\n]+\$/.test(t));
+/* remplace tout ce qui n'est pas de la prose par des espaces, à longueur égale, pour garder les positions */
+const mask=txt=>{const a=txt.split('');const blank=(s,e)=>{for(let i=s;i<e&&i<a.length;i++)if(a[i]!=='\n')a[i]=' '};
+  const each=(re,f)=>{re.lastIndex=0;const src=a.join('');let m;while((m=re.exec(src))){f(m);if(!m[0].length)re.lastIndex++}};
+  each(/(^|[^\\])(%.*)$/gm,m=>blank(m.index+m[1].length,m.index+m[0].length));
+  each(/\\begin\{(equation|align|alignat|gather|multline|eqnarray|displaymath|math|tabular|tikzpicture|lstlisting|verbatim)(\*?)\}[\s\S]*?\\end\{\1\2\}/g,m=>blank(m.index,m.index+m[0].length));
+  each(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|(?<!\\)\$[^$\n]*?(?<!\\)\$/g,m=>blank(m.index,m.index+m[0].length));
+  each(/\\(citep?|citet|citeauthor|ref|eqref|autoref|cref|Cref|pageref|label|includegraphics|url|href|input|include|bibliography|bibliographystyle|usepackage|documentclass|begin|end|hspace|vspace|newcommand|renewcommand|SI|si|unit|qty|footnotemark)\*?(\s*\[[^\]]*\])*(\s*\{[^}]*\})*/g,m=>blank(m.index,m.index+m[0].length));
+  each(/\\(part|chapter|section|subsection|subsubsection|paragraph|title|caption)\*?(\[[^\]]*\])?\{/g,m=>{let d=1,i=m.index+m[0].length;for(;i<a.length&&d;i++){if(a[i]==='{')d++;else if(a[i]==='}')d--}blank(m.index,m.index+m[0].length);if(!d&&!/caption/.test(m[1]))a[i-1]='\n'});
+  each(/\\[%&_#$]|\\[A-Za-z]+\*?|\\./g,m=>blank(m.index,m.index+m[0].length));
+  for(let i=0;i<a.length;i++)if('{}~'.includes(a[i]))a[i]=' ';
+  return a.join('')};
+const sentences=txt=>{const masked=txt.replace(/\b(Fig|Figs|Eq|Eqs|Ref|Refs|Sec|Sect|Tab|al|vs|cf|approx|resp|i\.e|e\.g|etc|No)\./g,m=>m.slice(0,-1)+'§').replace(/\d\.\d/g,m=>m[0]+'§'+m[2]);
+  const out=[];const re=/[^.!?\n]+[.!?]*/g;let m;while((m=re.exec(masked))){const s=m[0];const lead=s.length-s.trimStart().length;const body=s.trim();if(!body)continue;out.push({s:m.index+lead,e:m.index+lead+body.length,w:(body.match(/[A-Za-zÀ-ÿ0-9’'-]+/g)||[]).length})}return out.filter(x=>x.w)};
+const countWords=t=>(t.match(/[A-Za-zÀ-ÿ0-9’'-]+/g)||[]).length;
+/* règles personnelles : « faute => correction, correction # message » */
+const parsePersonal=src=>String(src||'').split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('//')&&l.includes('=>')).map(l=>{const [lhs,rest]=l.split('=>');const [alts,msg]=rest.split('#');const w=lhs.trim();
+  return w?{w,alts:alts.split(',').map(x=>x.trim()).filter(Boolean),msg:(msg||'').trim()}:null}).filter(Boolean);
+/* o = {variant:'auto'|'uk'|'us', fmt:'auto'|'txt'|'tex', gloss:string, personal:string, ign:Set} */
+const analyse=(orig,o={})=>{const variant=o.variant||'auto',ign=o.ign||new Set();const tex=isTex(orig,o.fmt||'auto');const txt=tex?mask(orig):orig;const L=[];
+  const push=(s,e,t,id,msg,alts)=>{if(t!=='l'&&txt.slice(s,e)!==orig.slice(s,e))return;const key=id+'|'+orig.slice(s,e).toLowerCase();if(!ign.has(key))L.push({s,e,t,id,msg,alts,key})};
+  for(const p of parsePersonal(o.personal)){const re=new RegExp('(?<![A-Za-z])'+escRe(p.w)+'(?![A-Za-z])','gi');for(const m of txt.matchAll(re))push(m.index,m.index+m[0].length,'e','perso:'+p.w.toLowerCase(),p.msg?'Ta règle : '+p.msg:'Ta règle personnelle.',p.alts)}
+  for(const r of R){r.re.lastIndex=0;let m;while((m=r.re.exec(txt))){if(!(r.skip&&r.skip(txt,m))){const alts=typeof r.a==='function'?r.a(m[0]):r.a;push(m.index,m.index+m[0].length,r.t,r.id,r.m,alts)}if(!m[0].length)r.re.lastIndex++}}
+  for(const r of REP){const ms=[...txt.matchAll(r.re)].filter(m=>!(r.skip&&r.skip(txt,m)));const win=r.w||520;
+    ms.forEach((m,i)=>{let k=0;for(let j=i;j>=0&&m.index-ms[j].index<win;j--)k++;if(k>=r.n)push(m.index,m.index+m[0].length,'r',r.id,`${k} fois en quelques lignes. Varie cette occurrence :`,typeof r.a==='function'?r.a(m[0]):r.a)})}
+  const uk=[...txt.matchAll(UK)],us=[...txt.matchAll(US)];let flag=null;
+  if(variant==='uk')flag='us';else if(variant==='us')flag='uk';else if(uk.length&&us.length)flag=uk.length>=us.length?'us':'uk';
+  if(flag)(flag==='us'?us:uk).forEach(m=>push(m.index,m.index+m[0].length,'s','variant',variant==='auto'?'Mélange UK / US : aligne sur la forme majoritaire du texte.':`Orthographe ${variant.toUpperCase()} choisie :`,[flag==='us'?toUK(m[0]):toUS(m[0])]));
+  String(o.gloss||'').split('\n').forEach(line=>{const [pref,vs]=line.split(':');if(!pref||!vs)return;const p=pref.trim();
+    vs.split(',').map(v=>v.trim()).filter(Boolean).forEach(v=>{const re=new RegExp('\\b'+escRe(v)+'(s|es)?\\b','gi');for(const m of txt.matchAll(re))push(m.index,m.index+m[0].length,'c','gloss',`Glossaire : tu as choisi « ${p} » pour cet objet.`,[m[1]&&!/s$/.test(p)?p+'s':p])})});
+  const seen=new Set();for(const m of txt.matchAll(/\b([A-Za-z]{2,})-([A-Za-z]{2,})\b/g)){const k=(m[1]+'|'+m[2]).toLowerCase();if(seen.has(k))continue;seen.add(k);
+    const hy=[...txt.matchAll(new RegExp(`\\b${m[1]}-${m[2]}\\b`,'gi'))],ot=[...txt.matchAll(new RegExp(`\\b${m[1]} ?${m[2]}\\b`,'gi'))];
+    if(hy.length&&ot.length){const [min,maj]=hy.length>=ot.length?[ot,hy]:[hy,ot];min.forEach(x=>push(x.index,x.index+x[0].length,'c','hyphen',`Écrit de deux façons dans le texte (${hy.length} « ${hy[0][0]} », ${ot.length} « ${ot[0][0]} »). Garde une seule forme, sauf nom vs adjectif (the closed loop / a closed-loop test).`,[keepCase(x[0],maj[0][0])]))}}
+  const defs={},uses={};for(const m of txt.matchAll(/\(([A-Z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*?)s?\)/g))(defs[m[1]]=defs[m[1]]||[]).push(m.index+1);
+  for(const m of txt.matchAll(/\b[A-Z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*\b/g)){let w=m[0].replace(/s$/,'');if(ACX.has(w)||/^[IVXLC]+$/.test(w)||/^[A-Z][a-z]+$/.test(w))continue;if(txt[m.index-1]==='(')continue;(uses[w]=uses[w]||[]).push([m.index,m[0].length])}
+  Object.keys(uses).forEach(w=>{const u=uses[w],d=defs[w];
+    if(!d)push(u[0][0],u[0][0]+u[0][1],'c','acro-undef',`Acronyme jamais défini. Écris le terme complet suivi de (${w}) à la première apparition, sauf s'il est connu de tous les lecteurs.`,[]);
+    else if(u[0][0]<d[0])push(u[0][0],u[0][0]+u[0][1],'c','acro-before',`${w} est utilisé ici avant d'être défini plus loin dans le texte.`,[])});
+  Object.keys(defs).forEach(w=>{if(defs[w].length>1)defs[w].slice(1).forEach(p=>push(p,p+w.length,'c','acro-twice',`${w} est défini plusieurs fois (normal seulement une fois dans le résumé, une fois dans le corps).`,[]))});
+  const S=sentences(txt);
+  S.forEach((x,i)=>{if(x.w>30)push(x.s,x.e,'l','long',`Phrase de ${x.w} mots : coupe-la en deux (cible : 20 à 25).`,[]);
+    if(i){const a=txt.slice(S[i-1].s).match(/^[A-Za-z]+/),b=txt.slice(x.s).match(/^[A-Za-z]+/);if(a&&b&&a[0].toLowerCase()===b[0].toLowerCase()&&!/^(the|a|an|in|this|these|we|it)$/i.test(b[0]))push(x.s,x.s+b[0].length,'r','start','Deux phrases de suite commencent par le même mot.',[])}});
+  return {list:resolve(L),S,txt,tex}};
+/* garde une seule remarque par endroit, la plus grave */
+const PRI={e:0,g:0,c:1,r:2,s:3,l:4};
+const resolve=L=>{L=L.slice().sort((a,b)=>a.s-b.s||PRI[a.t]-PRI[b.t]);const kept=[];
+  for(const x of L){if(x.t==='l'){kept.push(x);continue}const o=kept.find(k=>k.t!=='l'&&x.s<k.e&&k.s<x.e);if(o){if(PRI[x.t]<PRI[o.t])kept.splice(kept.indexOf(o),1,x);continue}kept.push(x)}
+  return kept.sort((a,b)=>a.s-b.s)};
+
+/* ---------- vérifications sur l'article entier (.tex) ---------- */
+const envAt=(src,pos)=>{const re=/\\(begin|end)\{([A-Za-z*]+)\}/g;const st=[];let m;while((m=re.exec(src))&&m.index<pos){if(m[1]==='begin')st.push(m[2]);else{const i=st.lastIndexOf(m[2]);if(i>=0)st.splice(i)}}
+  for(let i=st.length-1;i>=0;i--){const e=st[i].replace('*','');if(/^(figure|table|equation|align|gather|multline|eqnarray|algorithm|theorem|lemma|proposition|definition|corollary|subfigure)$/.test(e))return e}return 'section'};
+const KIND={figure:'Figure',subfigure:'Figure',table:'Tableau',equation:'Équation',align:'Équation',gather:'Équation',multline:'Équation',eqnarray:'Équation',algorithm:'Algorithme',section:'Section'};
+const docCheck=(src,o={})=>{const out={sections:[],labels:[],problems:[],cites:0,citeKeys:0,abstract:null};
+  const labels={};for(const m of src.matchAll(/\\label\{([^}]+)\}/g)){const k=m[1].trim(),env=envAt(src,m.index);labels[k]={k,pos:m.index,kind:KIND[env]||env,refs:[]}}
+  const refs=[];for(const m of src.matchAll(/\\(ref|eqref|autoref|cref|Cref|pageref|vref)\*?\{([^}]+)\}/g))m[2].split(',').map(x=>x.trim()).filter(Boolean).forEach(k=>refs.push({k,pos:m.index,len:m[0].length}));
+  refs.forEach(r=>{if(labels[r.k])labels[r.k].refs.push(r.pos);else out.problems.push({t:'e',pos:r.pos,len:r.len,msg:`Renvoi vers « ${r.k} », qui n'existe pas dans ce fichier (il est peut-être dans un autre fichier \\input).`})});
+  Object.values(labels).forEach(l=>{if(!l.refs.length&&/Figure|Tableau|Algorithme/.test(l.kind))out.problems.push({t:'e',pos:l.pos,len:8+l.k.length,msg:`${l.kind} « ${l.k} » jamais ${l.kind==='Figure'?'citée':'cité'} dans le texte.`});
+    else if(!l.refs.length&&l.kind==='Équation')out.problems.push({t:'s',pos:l.pos,len:8+l.k.length,msg:`Équation « ${l.k} » étiquetée mais jamais citée : enlève le \\label ou cite-la.`});
+    else if(l.refs.length&&Math.min(...l.refs)>l.pos&&/Figure|Tableau/.test(l.kind))out.problems.push({t:'s',pos:l.pos,len:8+l.k.length,msg:`${l.kind} « ${l.k} » ${l.kind==='Figure'?'placée':'placé'} avant sa première citation dans le texte.`})});
+  ['Figure','Tableau'].forEach(kind=>{const L=Object.values(labels).filter(l=>l.kind===kind&&l.refs.length);const byDef=L.slice().sort((a,b)=>a.pos-b.pos),byRef=L.slice().sort((a,b)=>Math.min(...a.refs)-Math.min(...b.refs));
+    const i=byRef.findIndex((l,j)=>byDef[j]!==l);if(i<0)return;const l=byRef[i],f=kind==='Figure';
+    out.problems.push({t:'s',pos:Math.min(...l.refs),len:6,msg:f?`Les figures ne sont pas citées dans l'ordre où elles apparaissent : « ${l.k} » est citée en position ${i+1} mais placée en position ${byDef.indexOf(l)+1}.`:`Les tableaux ne sont pas cités dans l'ordre où ils apparaissent : « ${l.k} » est cité en position ${i+1} mais placé en position ${byDef.indexOf(l)+1}.`})});
+  out.labels=Object.values(labels).sort((a,b)=>a.pos-b.pos);
+  const ck=new Set();for(const m of src.matchAll(/\\cite[a-z]*\*?(\[[^\]]*\])*\{([^}]+)\}/g)){out.cites++;m[2].split(',').forEach(k=>ck.add(k.trim()))}out.citeKeys=ck.size;
+  const ab=src.match(/\\begin\{abstract\}([\s\S]*?)\\end\{abstract\}/);if(ab){const w=countWords(mask(ab[1])),lim=+o.absLimit||0;out.abstract={w,pos:ab.index};if(lim&&w>lim)out.problems.push({t:'e',pos:ab.index,len:16,msg:`Résumé de ${w} mots pour une limite de ${lim}.`})}
+  const marks=[];if(ab)marks.push({name:'Abstract',pos:ab.index,start:ab.index+16,end:ab.index+ab[0].length});
+  for(const m of src.matchAll(/\\(section|subsection)\*?\{([^}]*)\}/g))marks.push({name:(m[1]==='subsection'?'  ':'')+m[2],pos:m.index,start:m.index});
+  marks.sort((a,b)=>a.pos-b.pos);
+  marks.forEach((s,i)=>{if(s.end==null){const nx=marks.slice(i+1).find(x=>x.pos>s.pos);let e=nx?nx.pos:src.length;const ed=src.indexOf('\\end{document}',s.pos);if(ed>0&&ed<e)e=ed;const bib=src.indexOf('\\bibliography',s.pos);if(bib>0&&bib<e)e=bib;s.end=e}
+    const body=mask(src.slice(s.start,s.end)),S=sentences(body),w=countWords(body);
+    const cites=(src.slice(s.start,s.end).match(/\\cite[a-z]*\*?(\[[^\]]*\])*\{/g)||[]).length;
+    out.sections.push({name:s.name,pos:s.pos,start:s.start,end:s.end,w,n:S.length,avg:S.length?Math.round(w/S.length):0,long:S.filter(x=>x.w>30).length,cites})});
+  out.problems.sort((a,b)=>a.pos-b.pos);return out};
+
+</script>
+<script>
+/* Interface de Fluo. Dépend de js/data.js et js/engine.js. */
+{
+/* ---------- utilitaires ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem('atelier:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('atelier:'+k,JSON.stringify(v))}catch(e){}}};
+let tt;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)};
+const copy=txt=>{const fb=()=>{const a=document.createElement('textarea');a.value=txt;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'Copié':'Copie impossible, sélectionne le texte à la main')};
+  try{navigator.clipboard.writeText(txt).then(()=>toast('Copié'),fb)}catch(e){fb()}};
+
+/* ---------- onglets ---------- */
+const hooks={};
+const TABS=[...document.querySelectorAll('#nav button')].map(b=>b.dataset.t);
+const show=id=>{if(!TABS.includes(id))id='verifier';
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));
+  TABS.forEach(t=>{document.getElementById(t).hidden=t!==id});if(hooks[id])hooks[id]()};
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.t});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- vérificateur : interface ---------- */
+const ta=$('#ta'),hl=$('#hl');
+let issues=[],fil='all',ign=new Set(ls.get('ign',[])),variant=ls.get('var','auto'),fmt=ls.get('fmt','auto'),lt={txt:null,list:[]},fileName=ls.get('fname','article.tex'),HIST=ls.get('hist',{});
+$('#varSel').value=variant;$('#fmtSel').value=fmt;
+$('#gloss').value=ls.get('gloss',"damper: shock absorber, absorber\nvalve: orifice");
+$('#perso').value=ls.get('perso',"in the frame of => within the framework of, as part of # calque de « dans le cadre de »\nthe results shows => the results show # accord sujet-verbe");
+const opts=()=>({variant,fmt,gloss:$('#gloss').value,personal:$('#perso').value,ign});
+const TN={e:'Erreurs',g:'Grammaire',c:'Cohérence',r:'Répétitions',s:'Style',l:'Phrases longues'};
+let cur=-1;
+const paint=()=>{const txt=ta.value,Wd=issues.filter(x=>x.t!=='l'),LS=issues.filter(x=>x.t==='l');
+  const b=new Set([0,txt.length]);issues.forEach(x=>{b.add(x.s);b.add(x.e)});const pts=[...b].filter(n=>n<=txt.length).sort((x,y)=>x-y);let h='';
+  for(let k=0;k<pts.length-1;k++){const s=pts[k],e=pts[k+1];let seg=esc(txt.slice(s,e));const w=Wd.find(x=>s>=x.s&&e<=x.e);if(w)seg=`<mark class="${w.t}${issues.indexOf(w)===cur?' on':''}">${seg}</mark>`;if(LS.some(x=>s>=x.s&&e<=x.e))seg=`<span class="ls">${seg}</span>`;h+=seg}
+  hl.innerHTML=h+'\n ';hl.scrollTop=ta.scrollTop};
+const ltMsg=h=>{$('#ltBox').hidden=!h;$('#ltBox').innerHTML=h};
+const run=()=>{const orig=ta.value;const A=analyse(orig,opts());let list=A.list;
+  if(lt.txt!==null){if(lt.txt===orig)list=resolve([...list,...lt.list.filter(x=>!ign.has(x.key))]);else{lt={txt:null,list:[]};ltMsg('<p>Le texte a changé : les remarques de grammaire ont été retirées. Relance LanguageTool quand tu veux.</p>')}}
+  issues=list;cur=-1;paint();
+  const cnt={e:0,g:0,c:0,r:0,s:0,l:0};list.forEach(x=>cnt[x.t]++);
+  const words=countWords(A.txt),ns=A.S.length,mx=A.S.reduce((a,b)=>Math.max(a,b.w),0);
+  $('#stats').innerHTML=[[words,'mots'],[ns,'phrases'],[ns?Math.round(words/ns):0,'mots / phrase'],[mx,'mots max / phrase'],[cnt.e+cnt.g,'erreurs'],[cnt.c,'cohérence'],[cnt.r,'répétitions'],[cnt.s,'style']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#fmtNote').textContent=A.tex?'Mode LaTeX : commandes, maths, citations et commentaires sont ignorés. Le texte reste dans ton navigateur.':'Le texte reste dans ton navigateur.';
+  $('#navN').textContent=list.length||'';
+  $('#fil').innerHTML=[['all','Tout',list.length],...Object.keys(TN).filter(k=>k!=='g'||cnt.g).map(k=>[k,TN[k],cnt[k]])].map(([k,l,n])=>`<button class="chip" data-f="${k}" aria-pressed="${fil===k}">${l}<i>${n}</i></button>`).join('')+(ign.size?`<button class="chip" data-f="unign">Réactiver les ignorés<i>${ign.size}</i></button>`:'');
+  const shown=list.map((x,i)=>[x,i]).filter(([x])=>fil==='all'||x.t===fil);
+  $('#iss').innerHTML=shown.length?shown.map(([x,i])=>`<li data-i="${i}"><div class="h"><span class="dot ${x.t}"></span><q>${esc(x.t==='l'?orig.slice(x.s,Math.min(x.e,x.s+60))+(x.e-x.s>60?'…':''):orig.slice(x.s,x.e))}</q></div><p>${esc(x.msg)}</p><div class="alts">${(x.alts||[]).map((a,j)=>`<button class="alt" data-i="${i}" data-j="${j}">${a===''?'<i>supprimer</i>':esc(a)}</button>`).join('')}<button class="ign" data-g="${i}">Ignorer ce mot</button></div></li>`).join(''):`<li class="empty">${orig.trim()?'<b>Rien à signaler</b> dans cette catégorie.':'Colle ou écris ton texte à gauche, ou ouvre un fichier .tex.'}</li>`;
+  ls.set('txt',orig);if(!$('#article').hidden)drawArt()};
+/* historique des erreurs corrigées */
+const drawHist=()=>{const L=Object.values(HIST).sort((a,b)=>b.n-a.n).slice(0,6);
+  $('#hist').innerHTML=L.length?`<h3>Tes erreurs fréquentes<button id="bHistClr">Effacer</button></h3><ol>${L.map(x=>`<li><b>${x.n}</b><span><q>${esc(x.label)}</q><br><span class="note" style="margin:0">${esc(x.msg)}</span></span></li>`).join('')}</ol>`:'<h3>Tes erreurs fréquentes</h3><p class="note">Chaque correction acceptée est comptée ici, pour repérer tes erreurs récurrentes.</p>'};
+const record=(x,orig)=>{if(!/[egc]/.test(x.t))return;const label=orig.toLowerCase(),k=x.id+'|'+label;HIST[k]=HIST[k]||{label,msg:x.msg.replace(/ :$/,'.'),n:0};HIST[k].n++;ls.set('hist',HIST);drawHist()};
+$('#hist').addEventListener('click',e=>{if(e.target.id==='bHistClr'){HIST={};ls.set('hist',HIST);drawHist()}});
+/* remplacement qui garde l'historique du navigateur (Ctrl+Z) */
+const hist=[];
+const replaceRange=(s,e,rep)=>{ta.focus();let ok=false;if(document.activeElement===ta){ta.setSelectionRange(s,e);try{ok=rep===''?document.execCommand('delete'):document.execCommand('insertText',false,rep)}catch(x){}}
+  if(!ok){hist.push(ta.value);if(hist.length>50)hist.shift();ta.value=ta.value.slice(0,s)+rep+ta.value.slice(e);try{ta.setSelectionRange(s+rep.length,s+rep.length)}catch(x){}}clearTimeout(deb);run()};
+const apply=(i,j)=>{const x=issues[i];if(!x||!x.alts||x.alts[j]==null)return;const v=ta.value,o=v.slice(x.s,x.e);let rep=keepCase(o,x.alts[j]),s=x.s,en=x.e;
+  if(rep===''){if(v[en]===' ')en++;else if(v[s-1]===' ')s--}record(x,o);replaceRange(s,en,rep);toast('Remplacé · Ctrl+Z pour annuler')};
+let deb;ta.addEventListener('input',()=>{paint();clearTimeout(deb);deb=setTimeout(run,250)});
+ta.addEventListener('scroll',()=>{hl.scrollTop=ta.scrollTop});
+const roTa=new ResizeObserver(()=>{hl.style.height=ta.offsetHeight+'px'});roTa.observe(ta);
+let caret=0;
+const focusIssue=i=>{cur=i;paint();document.querySelectorAll('#iss li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i));const li=document.querySelector(`#iss li[data-i="${i}"]`);if(li)li.scrollIntoView({block:'nearest'})};
+const sync=()=>{caret=ta.selectionStart;const i=issues.findIndex(x=>x.t!=='l'&&caret>=x.s&&caret<=x.e);if(i!==cur)focusIssue(i)};
+ta.addEventListener('click',sync);ta.addEventListener('keyup',e=>{if(!e.altKey)sync()});
+ta.addEventListener('keydown',e=>{if(!e.altKey)return;const W2=issues.map((x,i)=>[x,i]).filter(([x])=>x.t!=='l');if(!W2.length)return;const c=ta.selectionStart;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const here=cur<0||issues[cur].s!==c;let p=e.key==='ArrowDown'?W2.find(([x])=>here?x.s>=c:x.s>c):[...W2].reverse().find(([x])=>x.s<c);if(!p)p=e.key==='ArrowDown'?W2[0]:W2[W2.length-1];ta.setSelectionRange(p[0].s,p[0].e);caret=p[0].s;focusIssue(p[1])}
+  else if(e.key==='Enter'){e.preventDefault();const i=issues.findIndex(x=>x.t!=='l'&&c>=x.s&&c<=x.e);if(i>=0&&issues[i].alts&&issues[i].alts.length)apply(i,0)}});
+$('#iss').addEventListener('click',e=>{const a=e.target.closest('.alt'),g=e.target.closest('.ign'),li=e.target.closest('li[data-i]');
+  if(a){apply(+a.dataset.i,+a.dataset.j);return}
+  if(g){const x=issues[+g.dataset.g];ign.add(x.key);ls.set('ign',[...ign]);run();toast('Ce mot ne sera plus signalé pour cette règle');return}
+  if(li){const x=issues[+li.dataset.i];ta.focus();ta.setSelectionRange(x.s,x.e);focusIssue(+li.dataset.i)}});
+$('#fil').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;if(b.dataset.f==='unign'){ign.clear();ls.set('ign',[]);toast('Tout est de nouveau vérifié')}else fil=b.dataset.f;run()});
+$('#bUndo').onclick=()=>{ta.focus();let ok=false;try{ok=document.execCommand('undo')}catch(x){}if(!ok&&hist.length)ta.value=hist.pop();run()};
+$('#bSample').onclick=()=>replaceRange(0,ta.value.length,SAMPLE);
+$('#bClear').onclick=()=>replaceRange(0,ta.value.length,'');
+$('#bCopyTxt').onclick=()=>copy(ta.value);
+const loadFile=(f,then)=>{if(!f)return;const r=new FileReader();r.onload=()=>{fileName=f.name;ls.set('fname',fileName);replaceRange(0,ta.value.length,String(r.result));toast(f.name+' chargé');if(then)then()};r.readAsText(f)};
+$('#fileIn').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+let framed=true;try{framed=window.top!==window.self}catch(x){}
+if(!framed){$('#bDl').hidden=false;$('#bDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ta.value],{type:'text/plain;charset=utf-8'}));a.download=fileName;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}}
+$('#varSel').onchange=e=>{variant=e.target.value;ls.set('var',variant);run()};
+$('#fmtSel').onchange=e=>{fmt=e.target.value;ls.set('fmt',fmt);run()};
+$('#gloss').addEventListener('input',()=>{ls.set('gloss',$('#gloss').value);clearTimeout(deb);deb=setTimeout(run,300)});
+$('#perso').addEventListener('input',()=>{ls.set('perso',$('#perso').value);clearTimeout(deb);deb=setTimeout(run,300)});
+/* LanguageTool, optionnel : le texte part sur leur serveur, donc on demande d'abord */
+const ltRun=async()=>{const orig=ta.value;const A=analyse(orig,opts());const txt=A.txt;
+  if(!txt.trim()){ltMsg('<p>Rien à vérifier.</p>');return}
+  if(txt.length>19000){ltMsg(`<p>Texte trop long pour le service gratuit (${txt.length} caractères, limite environ 19 000). Vérifie une section à la fois.</p>`);return}
+  ltMsg('<p>Vérification grammaticale en cours…</p>');
+  const uk=[...txt.matchAll(UK)].length,us=[...txt.matchAll(US)].length,lang=variant==='uk'||(variant==='auto'&&uk>us)?'en-GB':'en-US';
+  try{const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({text:txt,language:lang})});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
+    if(ta.value!==orig){ltMsg('<p>Le texte a changé pendant la vérification : relance-la.</p>');return}
+    const skip=/WHITESPACE|EN_QUOTES|COMMA_PARENTHESIS|DOUBLE_PUNCTUATION|UPPERCASE_SENTENCE_START|MORFOLOGIK|DASH_RULE|PUNCTUATION_PARAGRAPH_END/;const L=[];
+    for(const m of j.matches||[]){if(skip.test(m.rule.id))continue;const s=m.offset,e=s+m.length;if(txt.slice(s,e)!==orig.slice(s,e)||!orig.slice(s,e).trim())continue;
+      L.push({s,e,t:'g',id:'lt:'+m.rule.id,msg:'LanguageTool : '+m.message,alts:(m.replacements||[]).slice(0,3).map(x=>x.value),key:'lt:'+m.rule.id+'|'+orig.slice(s,e).toLowerCase()})}
+    lt={txt:orig,list:L};ltMsg(`<p><b>${L.length}</b> remarque${L.length>1?'s':''} de grammaire (${lang}) ajoutée${L.length>1?'s':''} dans la catégorie Grammaire. Les fautes d'orthographe sont laissées au correcteur du navigateur.</p>`);run()}
+  catch(err){ltMsg('<p>LanguageTool est injoignable depuis cette page. Dans l\'aperçu sur claude.ai, les connexions externes sont bloquées : la fonction marche sur ta version GitHub Pages ou en local.</p>')}};
+$('#bLT').onclick=()=>{if(ls.get('ltOk',false))return ltRun();
+  ltMsg(`<p><b>Ton texte va être envoyé au service en ligne LanguageTool</b> (api.languagetool.org) pour une vérification de grammaire : articles, prépositions, accords. Ne l'utilise pas pour un texte confidentiel si ton labo ou ton entreprise l'interdit.</p><div class="bar" style="margin:0"><button class="btn pri" id="ltGo">Envoyer</button><button class="btn" id="ltNo">Annuler</button><label><input type="checkbox" id="ltRem"> Ne plus demander</label></div>`)};
+$('#ltBox').addEventListener('click',e=>{if(e.target.id==='ltGo'){if($('#ltRem').checked)ls.set('ltOk',true);ltRun()}if(e.target.id==='ltNo')ltMsg('')});
+/* insertion depuis les autres onglets : le premier « … » ou X est sélectionné pour être tapé par-dessus */
+const insert=t=>{location.hash='verifier';const v=ta.value,p=Math.min(caret,v.length);const pre=p&&!/\s$/.test(v.slice(0,p))?' ':'';
+  setTimeout(()=>{replaceRange(p,p,pre+t);const st=p+pre.length,m=t.match(/…|\bX\b/);caret=st+t.length;if(m)ta.setSelectionRange(st+m.index,st+m.index+m[0].length);else ta.setSelectionRange(caret,caret);toast(m?'Inséré : tape pour remplacer la partie sélectionnée':'Inséré dans le texte')},40)};
+
+/* ---------- article (.tex) ---------- */
+const drawArt=()=>{const src=ta.value;if(!isTex(src,fmt)){$('#artOut').innerHTML='<p class="empty">Le texte du vérificateur n\'est pas du LaTeX. Ouvre ton fichier .tex ou charge l\'exemple.</p>';$('#navA').textContent='';return}
+  const d=docCheck(src,{absLimit:+$('#absLim').value||0});const lim=+$('#absLim').value||0;
+  const kinds=k=>d.labels.filter(l=>l.kind===k).length;
+  const figs=[[d.problems.length,'problèmes'],[kinds('Figure'),'figures'],[kinds('Tableau'),'tableaux'],[kinds('Équation'),'équations étiquetées'],[d.citeKeys,'références citées'],[d.abstract?d.abstract.w:'—','mots dans le résumé'+(lim?` (limite ${lim})`:'')]];
+  const mxw=Math.max(1,...d.sections.map(s=>s.w));
+  $('#artOut').innerHTML=`<div class="figs">${figs.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="ag"><div><h3 class="sec">À corriger</h3>${d.problems.length?`<ul class="plist">${d.problems.map(p=>`<li data-p="${p.pos}" data-l="${p.len}"><span class="dot ${p.t}"></span><span>${esc(p.msg)}</span></li>`).join('')}</ul>`:'<p class="empty"><b>Aucun problème</b> de renvoi ni de citation.</p>'}
+  <h3 class="sec" style="margin-top:24px">Étiquettes</h3>${d.labels.length?`<ul class="lbls">${d.labels.map(l=>`<li>${esc(l.kind)} <code>${esc(l.k)}</code> · ${l.refs.length} renvoi${l.refs.length>1?'s':''}</li>`).join('')}</ul>`:'<p class="note">Aucun \\label.</p>'}</div>
+  <div><h3 class="sec">Sections</h3>${d.sections.length?`<div class="scroll"><table class="at"><thead><tr><th>Section</th><th>Mots</th><th></th><th>Mots / phrase</th><th>Longues</th><th>Citations</th></tr></thead><tbody>${d.sections.map(s=>`<tr><td class="nm">${esc(s.name)}</td><td class="n">${s.w}</td><td style="width:28%"><span class="bw" style="width:${s.w/mxw*100}%"></span></td><td class="n${s.avg>25?' warn':''}">${s.avg}</td><td class="n${s.long?' warn':''}">${s.long}</td><td class="n">${s.cites}</td></tr>`).join('')}</tbody></table></div><p class="note">Une introduction sans citation ou une section aux phrases de plus de 25 mots en moyenne méritent un second regard.</p>`:'<p class="note">Aucune \\section trouvée.</p>'}</div></div>`;
+  $('#navA').textContent=d.problems.length||''};
+hooks.article=drawArt;
+$('#artOut').addEventListener('click',e=>{const li=e.target.closest('li[data-p]');if(!li)return;const p=+li.dataset.p,l=+li.dataset.l;location.hash='verifier';setTimeout(()=>{ta.focus();ta.setSelectionRange(p,p+l);const lines=ta.value.slice(0,p).split('\n').length;ta.scrollTop=Math.max(0,(lines-3)*parseFloat(getComputedStyle(ta).lineHeight))},40)});
+$('#absLim').oninput=()=>{ls.set('absLim',$('#absLim').value);drawArt()};$('#absLim').value=ls.get('absLim',200);
+$('#bTexEx').onclick=()=>{replaceRange(0,ta.value.length,SAMPLE_TEX);fileName='exemple.tex';drawArt()};
+$('#fileIn2').onchange=e=>{loadFile(e.target.files[0],drawArt);e.target.value=''};
+
+/* ---------- lexique ---------- */
+let lcat='Tous';const DOMS=[...new Set(LEX.map(x=>x[3]))];
+const drawL=()=>{const q=$('#lq').value.trim().toLowerCase();
+  $('#lcat').innerHTML=['Tous',...DOMS].map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${lcat===c}">${esc(c)}</button>`).join('');
+  const L=LEX.filter(x=>(lcat==='Tous'||x[3]===lcat)&&(!q||x.slice(0,3).join(' ').toLowerCase().includes(q)));let h='',d='';
+  L.forEach(x=>{if(x[3]!==d){d=x[3];h+=`<tr class="dom"><td colspan="3">${esc(d)}</td></tr>`}h+=`<tr><td data-l="Français">${esc(x[0])}</td><td data-l="Anglais"><button data-cp="${esc(x[1])}">${esc(x[1])}</button></td><td data-l="Usage">${esc(x[2])}</td></tr>`});
+  $('#lbody').innerHTML=h||'<tr><td colspan="3" class="empty">Aucun terme ne correspond. Ajoute-le dans js/data.js.</td></tr>'};
+$('#lq').addEventListener('input',drawL);
+$('#lcat').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){lcat=b.dataset.c;drawL()}});
+$('#lbody').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b)copy(b.dataset.cp)});
+
+/* ---------- reviewers ---------- */
+const RT=[['Accepté et modifié','We thank the reviewer for this comment. We agree that … Accordingly, … has been revised (Section …).'],['Point clarifié','We thank the reviewer for pointing this out. This point has been clarified in the revised manuscript (Section …, p. …).'],['Ajout demandé','Following the reviewer\'s suggestion, we have added … (Section …).'],['Figure corrigée','The figure has been redrawn with larger fonts and axis labels.'],['Désaccord argumenté','We thank the reviewer for this comment. However, we respectfully disagree, since …'],['Hors du périmètre','We acknowledge this limitation. However, … lies beyond the scope of the present paper. It is now mentioned as future work in Section ….']];
+let RV=ls.get('rv',null);
+const splitRv=src=>{const lines=src.split('\n');const re=/^\s*(?:\(?\d+[.)]|(?:Comment|Remark|Point|Q)\s*\d+\s*[:.)-]?|[-•*])\s+/i;const idx=lines.map((l,i)=>re.test(l)?i:-1).filter(i=>i>=0);
+  let parts;if(idx.length>=2)parts=idx.map((s,k)=>lines.slice(s,idx[k+1]??lines.length).join('\n').replace(re,'').trim());
+  else parts=src.split(/\n\s*\n/).map(x=>x.trim()).filter(x=>x&&!(x.length<40&&!/[.?!]/.test(x)));
+  return parts.filter(Boolean).map(c=>({c,t:-1,r:''}))};
+const rvText=tex=>RV.items.map((x,i)=>tex?`\\textbf{Comment ${i+1}:} \\emph{${texEsc(x.c)}}\n\n\\textbf{Response:} ${texEsc(x.r||'…')}\n`:`Comment ${i+1}:\n${x.c}\n\nResponse:\n${x.r||'…'}\n`).join('\n');
+const texEsc=s=>s.replace(/\\/g,'\\textbackslash{}').replace(/([%&_#$])/g,'\\$1');
+const drawRv=()=>{$('#rvIn').value=RV.src;
+  $('#rvList').innerHTML=RV.items.length?RV.items.map((x,i)=>`<div class="rc"><div class="hd">Commentaire ${i+1}</div><p class="q">${esc(x.c)}</p><select data-i="${i}" aria-label="Type de réponse ${i+1}"><option value="-1">Type de réponse…</option>${RT.map((t,j)=>`<option value="${j}" ${x.t===j?'selected':''}>${t[0]}</option>`).join('')}</select><textarea data-r="${i}" lang="en" aria-label="Réponse ${i+1}">${esc(x.r)}</textarea></div>`).join(''):'<p class="empty">Colle un rapport puis clique sur « Découper ».</p>';
+  $('#rvOut').textContent=rvText(false);ls.set('rv',RV)};
+$('#bRvSplit').onclick=()=>{RV={src:$('#rvIn').value,items:splitRv($('#rvIn').value)};drawRv();toast(RV.items.length+' commentaires')};
+$('#bRvEx').onclick=()=>{RV={src:REVIEW_EX,items:splitRv(REVIEW_EX)};drawRv()};
+$('#rvIn').addEventListener('input',()=>{RV.src=$('#rvIn').value;ls.set('rv',RV)});
+$('#rvList').addEventListener('change',e=>{const s=e.target.closest('select[data-i]');if(!s)return;const x=RV.items[+s.dataset.i],j=+s.value,old=x.t>=0?RT[x.t][1]:'';if(j>=0&&(!x.r.trim()||x.r===old))x.r=RT[j][1];x.t=j;drawRv()});
+$('#rvList').addEventListener('input',e=>{const t=e.target.closest('textarea[data-r]');if(!t)return;RV.items[+t.dataset.r].r=t.value;$('#rvOut').textContent=rvText(false);ls.set('rv',RV)});
+$('#bRvCopy').onclick=()=>copy(rvText(false));$('#bRvTex').onclick=()=>copy(rvText(true));
+
+/* ---------- phrases ---------- */
+let fav=new Set(ls.get('fav',[])),pcat='Tout';
+const allP=[];P.forEach(([c,gs])=>gs.forEach(([g,ps])=>ps.forEach(p=>allP.push({c,g,p}))));
+const fmtP=p=>esc(p).replace(/(…|\bX\b|\bY\b|\[\d+\])/g,'<u>$1</u>');
+const drawP=()=>{const q=$('#pq').value.trim().toLowerCase();
+  $('#pcat').innerHTML=['Tout','★ Favoris',...P.map(x=>x[0])].map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${pcat===c}">${esc(c)}${c==='★ Favoris'?`<i>${fav.size}</i>`:''}</button>`).join('');
+  const L=allP.filter(x=>(pcat==='Tout'||x.c===pcat||(pcat==='★ Favoris'&&fav.has(x.p)))&&(!q||x.p.toLowerCase().includes(q)||x.g.toLowerCase().includes(q)));
+  if(!L.length){$('#plist').innerHTML=`<p class="empty">${pcat==='★ Favoris'?'Aucun favori pour l\'instant : clique sur ★ à côté d\'une tournure.':'Aucune tournure ne correspond.'}</p>`;return}
+  let h='',lc='',lg='';L.forEach(x=>{if(x.c!==lc){if(lc)h+='</div>';h+=`<div class="grp"><h3>${esc(x.c)}</h3>`;lc=x.c;lg=''}if(x.g!==lg){h+=`<h4>${esc(x.g)}</h4>`;lg=x.g}
+    const i=allP.indexOf(x);h+=`<div class="ph"><span class="t">${fmtP(x.p)}</span><span class="a"><button class="ib" data-cp="${i}">Copier</button><button class="ib" data-in="${i}">→ texte</button><button class="ib star" data-st="${i}" aria-pressed="${fav.has(x.p)}" aria-label="Favori">★</button></span></div>`});
+  $('#plist').innerHTML=h+'</div>'};
+$('#pq').addEventListener('input',drawP);
+$('#pcat').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){pcat=b.dataset.c;drawP()}});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cp)copy(allP[+b.dataset.cp].p);
+  if(b.dataset.in)insert(allP[+b.dataset.in].p);
+  if(b.dataset.st){const p=allP[+b.dataset.st].p;fav.has(p)?fav.delete(p):fav.add(p);ls.set('fav',[...fav]);drawP()}});
+
+/* ---------- mots ---------- */
+const allW=[];W.forEach(([g,ws])=>ws.forEach(w=>allW.push({g,w:w[0],a:w[1].split(', '),n:w[2]})));
+let wsel='show';
+const drawW=()=>{const q=$('#wq').value.trim().toLowerCase();
+  const L=allW.filter(x=>!q||x.w.includes(q)||x.a.some(a=>a.includes(q)));
+  if(q&&L.length&&!L.some(x=>x.w===wsel))wsel=L[0].w;
+  $('#wgroups').innerHTML=W.map(([g])=>{const ws=L.filter(x=>x.g===g);return ws.length?`<h4 style="font-size:14px;color:var(--mute);margin:14px 0 6px">${g}</h4><div class="wl">${ws.map(x=>`<button data-w="${esc(x.w)}" aria-pressed="${x.w===wsel}">${esc(x.w)}</button>`).join('')}</div>`:''}).join('')||'<p class="empty">Ce mot n\'est pas dans la liste. Essaie l\'Academic Phrasebank.</p>';
+  const x=allW.find(y=>y.w===wsel);$('#wcard').innerHTML=x?`<div class="w">Au lieu de <s>${esc(x.w)}</s></div><div class="syn">${x.a.map(a=>`<button data-cp="${esc(a)}">${esc(a)}</button>`).join('')}</div><p class="nu">${esc(x.n)}</p>`:''};
+$('#wq').addEventListener('input',drawW);
+$('#wgroups').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){wsel=b.dataset.w;drawW()}});
+$('#wcard').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b)copy(b.dataset.cp)});
+$('#ctab').innerHTML=C.map(([f,l])=>`<tr><td>${f}</td><td>${l.split(', ').map(w=>`<button data-cp="${esc(w)}">${esc(w)}</button>`).join(', ')}</td></tr>`).join('');
+$('#ctab').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b)copy(b.dataset.cp)});
+
+/* ---------- faux amis ---------- */
+const drawF=()=>{const q=$('#fq').value.trim().toLowerCase();const L=F.filter(r=>!q||r.join(' ').toLowerCase().includes(q));
+  $('#fbody').innerHTML=L.length?L.map(r=>`<tr><td data-l="Piège">${esc(r[0])}</td><td data-l="Sens réel">${esc(r[1])}</td><td data-l="Dire plutôt">${esc(r[2])}</td></tr>`).join(''):'<tr><td colspan="3" class="empty" style="text-decoration:none;color:var(--mute);font:15px Inter,sans-serif">Aucun piège ne correspond.</td></tr>'};
+$('#fq').addEventListener('input',drawF);
+
+/* ---------- résumé ---------- */
+const ST=[['ctx','Contexte',['… has attracted growing attention in recent years.','… plays a key role in modern engineering systems.','With the emergence of …, there is an increasing need for reliable solutions.','… is a critical issue for many applications.']],
+['pb','Problème ou manque',['However, existing approaches …','Despite these advances, …','A major limitation of current methods is that …','However, little attention has been paid to …']],
+['me','Méthode',['This paper presents …','This paper proposes …','In this work, we develop …','To address this issue, we introduce …']],
+['re','Résultat chiffré',['Results show that …','Simulations and experiments demonstrate that …','Experimental results indicate that …','Compared with the state of the art, …']],
+['po','Portée',['These findings provide guidelines for …','The approach paves the way for …','This work offers insight into …','The method can be readily extended to …']]];
+const AEX={ctx:[0,'The stabilisation of multi-articulated vehicle convoys'],pb:[0,'rely on fully active actuators, whose energy consumption and cost limit their use in light urban vehicles operating at low and moderate speeds'],me:[0,'a control-oriented model of a semi-active hydraulic damper, identified on a dedicated test bench, together with a gain-scheduled controller that adapts the damping of each articulation to the vehicle speed'],re:[1,'the proposed strategy reduces the peak roll angle by X % compared with the passive configuration'],po:[0,'the design of energy-efficient stabilisation systems for urban convoys and, more generally, for multi-body vehicles with limited actuation']};
+let AB=ls.get('abs',null)||JSON.parse(JSON.stringify(AEX));
+$('#steps').innerHTML=ST.map(([k,l,s],i)=>`<div class="step"><label for="t_${k}"><span>${i+1}</span>${l}</label><select id="s_${k}" aria-label="Amorce : ${l}">${s.map((x,j)=>`<option value="${j}">${esc(x)}</option>`).join('')}<option value="-1">Rédaction libre</option></select><textarea id="t_${k}" lang="en" spellcheck="true"></textarea></div>`).join('');
+const fillAB=()=>ST.forEach(([k])=>{$('#s_'+k).value=AB[k][0];$('#t_'+k).value=AB[k][1]});
+const absText=()=>ST.map(([k,,s])=>{const [j,t]=AB[k];let txt=t.trim();if(j<0)return txt;const st=s[j];if(!txt)return st.replace('…','…');let r=st.includes('…')?st.replace('…',txt):st+' '+txt;r=r.replace(/^\s*[a-z]/,c=>c.toUpperCase()).replace(/\s+\./g,'.');if(!/[.!?]$/.test(r))r+='.';return r.replace(/\.\.$/,'.')}).filter(Boolean).join(' ');
+const drawAB=()=>{const t=absText();$('#abs').innerHTML=esc(t).replace(/…/g,'<i>…</i>');const n=(t.match(/[A-Za-z0-9’'-]+/g)||[]).length;
+  const mn=+$('#tmin').value||120,mx=+$('#tmax').value||250,top=Math.max(mx*1.2,n);
+  $('#mb').style.width=Math.min(100,n/top*100)+'%';$('#mb').style.background=n<mn?'var(--amber)':n>mx?'var(--red)':'var(--ok)';
+  $('#rg').style.left=mn/top*100+'%';$('#rg').style.width=(mx-mn)/top*100+'%';
+  $('#wc').textContent=`${n} mots`+(n<mn?` · encore ${mn-n} pour la cible`:n>mx?` · ${n-mx} de trop`:' · dans la cible');ls.set('abs',AB)};
+$('#steps').addEventListener('input',e=>{const id=e.target.id;if(!id)return;const k=id.slice(2);if(id[0]==='s')AB[k][0]=+e.target.value;else AB[k][1]=e.target.value;drawAB()});
+$('#tmin').oninput=drawAB;$('#tmax').oninput=drawAB;
+$('#bAbsCopy').onclick=()=>copy(absText());
+$('#bAbsChk').onclick=()=>{location.hash='verifier';setTimeout(()=>replaceRange(0,ta.value.length,absText()),40)};
+$('#bAbsReset').onclick=()=>{AB=JSON.parse(JSON.stringify(AEX));fillAB();drawAB()};
+
+/* ---------- nuancer ---------- */
+const LV=[['Très prudent','It is conceivable that','may'],['Prudent','These results may suggest that','might'],['Mesuré','These results suggest that','tend to'],['Net','These results indicate that','—'],['Affirmatif','These results clearly demonstrate that','—'],['Démontré','This result proves that','—']];
+const LH=['Réservé à une hypothèse ouverte.','Un seul essai, peu de données.','Tendance cohérente, quelques réserves.','Résultat solide, sans démonstration formelle.','Plusieurs essais concordants, écart net.','Seulement pour une preuve mathématique.'];
+const LIM=['within the operating range considered','in most of the tested scenarios','under the assumptions of Section 2','for the reduced-scale prototype'];
+let lims=new Set();
+const nzText=i=>{const c=$('#claim').value.trim().replace(/\.$/,'')||'…';const l=[...lims];return `${LV[i][1]} ${c}${l.length?', '+l.join(' and '):''}.`};
+const drawNZ=()=>{const v=+$('#lv').value-1;$('#bigS').innerHTML=esc(nzText(v)).replace(esc(LV[v][1]),`<b>${esc(LV[v][1])}</b>`);
+  $('#lad').innerHTML=LV.map((x,i)=>`<li data-v="${i}" class="${i===v?'on':''}"><span class="f">${x[0]}<br><span class="bars">${[0,1,2,3,4,5].map(k=>`<i class="${k<=i?'y':''}"></i>`).join('')}</span></span><span><span class="s">${esc(nzText(i))}</span><br><span class="f">${LH[i]}</span></span><button class="ib" data-cp="${i}">Copier</button></li>`).reverse().join('');
+  $('#lims').innerHTML=LIM.map((l,i)=>`<button class="chip" data-l="${i}" aria-pressed="${lims.has(l)}">${esc(l)}</button>`).join('')};
+$('#lv').oninput=drawNZ;$('#claim').oninput=drawNZ;
+$('#lims').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const l=LIM[+b.dataset.l];lims.has(l)?lims.delete(l):lims.add(l);drawNZ()});
+$('#lad').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b){copy(nzText(+b.dataset.cp));return}const li=e.target.closest('li');if(li){$('#lv').value=+li.dataset.v+1;drawNZ()}});
+$('#bNzCopy').onclick=()=>copy(nzText(+$('#lv').value-1));
+$('#bNzIns').onclick=()=>insert(nzText(+$('#lv').value-1));
+
+/* ---------- checklist ---------- */
+let CKS=new Set(ls.get('ck',[]));
+const drawCK=()=>{let n=0,d=0;$('#ck').innerHTML=CK.map(([g,its],gi)=>`<div><h3>${esc(g)}</h3>${its.map((t,ti)=>{const id=gi+'-'+ti;n++;if(CKS.has(id))d++;return `<label><input type="checkbox" data-k="${id}" ${CKS.has(id)?'checked':''}><span>${esc(t)}</span></label>`}).join('')}</div>`).join('');
+  const p=Math.round(d/n*100);$('#pc').textContent=p+' %';$('#pb').style.width=p+'%'};
+$('#ck').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;e.target.checked?CKS.add(k):CKS.delete(k);ls.set('ck',[...CKS]);const n=CK.reduce((a,b)=>a+b[1].length,0),p=Math.round(CKS.size/n*100);$('#pc').textContent=p+' %';$('#pb').style.width=p+'%'});
+$('#bCkReset').onclick=()=>{CKS.clear();ls.set('ck',[]);drawCK()};
+
+/* ---------- démarrage ---------- */
+ta.value=ls.get('txt',null)??SAMPLE;
+RV=RV||{src:REVIEW_EX,items:splitRv(REVIEW_EX)};
+run();drawHist();drawP();drawW();drawF();drawL();fillAB();drawAB();drawNZ();drawCK();drawRv();
+show(location.hash.slice(1));
+/* hors ligne : seulement sur la version publiée (GitHub Pages), pas dans un cadre */
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!framed)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+
+</script>
 </body>
 </html>
