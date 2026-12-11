@@ -1,0 +1,10 @@
+{
+  "name": "fluo",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Outil web pour rédiger un article scientifique en anglais.",
+  "scripts": {
+    "test": "node --test tests/engine.test.js"
+  },
+  "license": "MIT"
+}

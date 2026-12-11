@@ -1,0 +1,12 @@
+{
+  "name": "Fluo",
+  "short_name": "Fluo",
+  "description": "Vérifier et écrire un article scientifique en anglais.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf4e8",
+  "theme_color": "#fbf4e8",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
