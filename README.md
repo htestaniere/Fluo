@@ -14,7 +14,7 @@ Fluo est un outil web pour rédiger un article scientifique en anglais quand on 
 4. Va dans **Settings → Pages**. Pour **Source**, choisis *Deploy from a branch*. Pour la branche, choisis `main` et le dossier `/ (root)`, puis clique sur **Save**.
 5. Une à deux minutes plus tard, le site est en ligne à `https://<ton-identifiant>.github.io/Fluo/`.
 
-Seuls `index.html`, `sw.js`, `icon.svg` et `manifest.webmanifest` sont indispensables au site. Le reste sert à le faire évoluer.
+Pour le site, il faut `index.html`, `sw.js`, `manifest.webmanifest` et les icônes (`icon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`). Le reste sert à le faire évoluer.
 
 Une fois en ligne, on peut installer Fluo comme une application (icône d'installation dans la barre d'adresse de Chrome ou Edge, ou *Partager → Sur l'écran d'accueil* sur iPhone) et l'utiliser hors ligne.
 
@@ -55,7 +55,7 @@ npm test         # vérifie le moteur (Node 18 ou plus, sans dépendance)
 npm run build    # régénère index.html
 ```
 
-Ensuite, change `VERSION` dans `sw.js` (par exemple `fluo-v8`) et envoie le tout sur GitHub. Sinon, les visiteurs garderont l'ancienne version en cache.
+Ensuite, change `VERSION` dans `sw.js` (par exemple `fluo-v9`) et envoie le tout sur GitHub. Sinon, les visiteurs garderont l'ancienne version en cache.
 
 Pour ajouter une règle au vérificateur, ajoute une entrée dans `R`, dans `src/engine.js` :
 
